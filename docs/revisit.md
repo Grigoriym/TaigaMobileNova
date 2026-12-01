@@ -21,7 +21,6 @@ now that the table below covers everything left.
 | 1 | ViewModels doing I/O in `init` | M–L | [koingraphtest issue](issues/2026-08-02-koingraphtest-leaks-coroutine-exceptions.md) |
 | 52 | No way for a user to send debug logs when filing a bug report | M–L | this file |
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
-| 66 | A pane's top bar can stay empty after a live window resize into two-pane | S | [tablet issue doc](issues/2026-11-23-tablet-nav-rail-and-list-detail.md) |
 
 ---
 
@@ -152,24 +151,3 @@ The Android 17 `ACCESS_LOCAL_NETWORK` half of this entry was checked by gregory 
 (Android 17, API 37) on 2026-11-11 against a LAN Taiga; the permission flow worked.
 
 **Trigger:** any iOS LAN bug report, or an iOS device to test on.
-
-## 66. A pane's top bar can stay empty after a live window resize into two-pane
-
-**Where:** `PaneTopBarHost` (`composeApp/src/commonMain/kotlin/com/grappim/taigamobile/main/PaneTopBars.kt`).
-It's used by the Issues and user-story entries (`nav/IssueNavGraph.kt`, `nav/UserStoryNavGraph.kt`).
-
-**What (inference, not reproduced):**
-- When a screen moves into a list-detail pane, `PaneTopBarHost` swaps `LocalTopBarConfig` to a
-  fresh per-pane `TopBarController`.
-- Screens write their bar from `LaunchedEffect`s keyed on their own state, not on the controller
-  (e.g. `IssuesScreen.kt:67`). If the switch happens inside one composition, those effects don't
-  re-run and the pane's bar stays empty until the screen's state changes. That would be a window
-  resized without recreating the activity: desktop, or Android free-form/split-screen resize.
-- Rotation on Android recreates the activity, and that path was verified fine on `Pixel_Tablet`
-  (2026-11-24).
-
-**Fix, if it reproduces:** have each screen key its top-bar `LaunchedEffect` on
-`LocalTopBarConfig.current` as well. That's a mechanical change per screen that calls
-`topBarController.update`. Reproduce first on desktop by dragging the window across the 840dp
-breakpoint with an issue open.
-
