@@ -10,21 +10,11 @@ runs:
       with:
         java-version: '21'
         distribution: 'temurin'
-        cache: 'gradle'
 
-    - name: Validate Gradle Wrapper
-      uses: gradle/actions/wrapper-validation@v6
-
-      ## https://github.com/actions/cache/blob/main/examples.md#java---gradle
-    - name: Setup Gradle Cache
-      uses: actions/cache@v6
-      with:
-        path: |
-          ~/.gradle/caches
-          ~/.gradle/wrapper
-        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-        restore-keys: |
-          ${{ runner.os }}-gradle-
+    # Also validates the wrapper jar. Caches Gradle User Home per job: runs on the default branch
+    # (dev) save entries, runs on other branches only restore them.
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v6
 
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4

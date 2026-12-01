@@ -22,6 +22,7 @@ now that the table below covers everything left.
 | 52 | No way for a user to send debug logs when filing a bug report | M–L | this file |
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
 | 67 | CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429) | S–M | this file |
+| 68 | `code_analysis.yml` interpolates `github.head_ref` straight into a shell script | S | this file |
 
 ---
 
@@ -201,8 +202,24 @@ the workflows, and `gh api repos/{owner}/{repo}/actions/caches`):
   (`org.gradle.internal.repository.max.tentatives`, `…initial.backoff`). Check in Gradle's source
   whether 429 counts as retryable before relying on it. At most a supplement to A, B or C.
 
+**In progress (2026-12-01):** option A is on PR #506 (`setup-gradle@v6` with its default "enhanced"
+provider, plus `push: dev` on `build.yml` with `apk-size-check` limited to PRs). Close this entry once
+a PR opened after the first `dev` run with it shows no Central downloads.
+
 **Leaning:** A, plus a `push: dev` trigger on `build.yml`. Add C only if 429s continue once the cache
 actually holds everything. Changes under `.github/` need a `Gate-change:` line (CI Guardrails). Lint
 the workflows with `actionlint` before pushing. To verify, open a second PR right after the first
 merges and check each job's log for no Central downloads (`--info` shows `Download https://…`).
+
+## 68. `code_analysis.yml` interpolates `github.head_ref` straight into a shell script
+
+`.github/workflows/code_analysis.yml:83` (the "Debug coverage report" step) runs
+`echo "Current branch: ${{ github.head_ref || github.ref_name }}"`. A PR's branch name is chosen by
+whoever opens it, and `${{ }}` is substituted into the script before bash runs it, so a fork branch
+named with `$(...)` or `"; …` runs as shell in that job. actionlint flags it (2026-12-01, found while
+linting the setup-gradle change in entry 67). Fork PRs get no secrets and a read-only token, which
+limits the damage, but the step is debug output anyway.
+
+**Fix:** pass it through `env:` (`BRANCH: ${{ github.head_ref || github.ref_name }}`, then
+`echo "Current branch: $BRANCH"`), or delete the debug step. Needs a `Gate-change:` line.
 

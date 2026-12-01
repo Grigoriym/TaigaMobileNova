@@ -14,6 +14,17 @@ on:
             - 'playstore/**'
             - 'fastlane/metadata/**'
             - 'LICENSE'
+    # Runs on dev too, so each job's dependencies land in the dev-scoped cache that PRs restore.
+    push:
+        branches:
+            - dev
+        paths-ignore:
+            - '**.md'
+            - 'docs/**'
+            - 'art/**'
+            - 'playstore/**'
+            - 'fastlane/metadata/**'
+            - 'LICENSE'
 
 concurrency:
     group: build-${{ github.event.pull_request.number || github.ref }}
@@ -55,6 +66,7 @@ jobs:
         run: ./gradlew :androidApp:assembleGplayDebug -PgplayBuild
 
   apk-size-check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     env:
         TAIGA_PATH_D: ${{ secrets.TAIGA_PATH_D }}
