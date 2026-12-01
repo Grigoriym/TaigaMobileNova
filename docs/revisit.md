@@ -173,10 +173,11 @@ the workflows, and `gh api repos/{owner}/{repo}/actions/caches`):
    the jdk-version-probe jar) is missing from it. `build.yml` runs only on `pull_request`, and its jobs
    get an exact key hit on the restored cache, so they never save ("Cache hit occurred on the primary
    key …, not saving cache"). The same artifacts are downloaded from Central on every PR.
-2. **The cache key ignores the version catalog.** `actions/cache` keys on
-   `hashFiles('**/*.gradle*', '**/gradle-wrapper.properties')`. `gradle/libs.versions.toml` and
-   `build-logic/**/*.kt` aren't in it. After a dependency bump the key still hits exactly, nothing
-   is saved, and the new artifacts are downloaded on every run until some `*.gradle*` file changes.
+2. **One of the two cache keys ignores the version catalog.** The explicit `actions/cache` step keys
+   on `hashFiles('**/*.gradle*', '**/gradle-wrapper.properties')`, without `gradle/libs.versions.toml`
+   or `build-logic/**/*.kt`. `setup-java`'s `cache: 'gradle'` key does include
+   `gradle/*.versions.toml`. Both restore the same directory, so after a bump the stale entry can be
+   restored over the fresh one.
 3. **Two caches cover the same directory.** `actions/setup-java` with `cache: 'gradle'` and the
    explicit `actions/cache` step both restore and save `~/.gradle/caches`, about 2.3–2.7 GB each.
    That doubles restore time and storage, and whichever restores last wins.
@@ -192,8 +193,11 @@ the workflows, and `gh api repos/{owner}/{repo}/actions/caches`):
   save their own entries. This is Gradle's own recommended setup and covers points 1–3.
 - **B. Minimal fix to the current setup:** add `gradle/libs.versions.toml` and `build-logic/**` to
   the key, drop `cache: 'gradle'` from `setup-java`, and add a `push: dev` trigger to `build.yml`.
-  This covers 1–3 without a new action. It's still one coarse cache that whichever job saves first
-  wins, so the per-job gap can come back.
+  This covers 2–3 without a new action, but not 1: it's still one cache per key, shared by all jobs,
+  and whichever job saves first wins. setup-gradle's MIT `cache-provider: basic` has the same
+  limitation. An open-source way to cover 1 is to put `${{ github.job }}` in the `actions/cache` key
+  and restore-keys. That stores about 2.4 GB per job, roughly 10 GB across four jobs, GitHub's whole
+  cache limit.
 - **C. Use a mirror first in CI:** an init script (CI only, local builds unchanged) that puts Google's
   Maven Central mirror (`https://maven-central.storage-download.googleapis.com/maven2/`) ahead of
   `mavenCentral()`. This takes CI's traffic off Sonatype entirely. Tradeoff: one more host trusted for
