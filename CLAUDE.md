@@ -540,6 +540,10 @@ YAML-syntax check (`python3 -c "import yaml; yaml.safe_load(...)"`) would catch.
 object locally** — to build against the PR's merge-base (e.g. for a size/perf diff), fetch it
 explicitly: `git fetch --depth=1 origin ${{ github.event.pull_request.base.sha }}` before `git
 checkout` that sha. Confirmed 2026-08-30 in `build.yml`'s `apk-size-check` job.
+**Build that sha in a separate `git worktree`, never `git checkout` over the workspace.** The runner
+reads a local composite action's `action.yml` again for its end-of-job steps. An in-place checkout
+swaps in the base's version, and when a PR changes that action the job fails at the end with
+`Index was out of range` (PR #506, 2026-12-01).
 
 **`ubuntu-latest`'s preinstalled Google Chrome apt repo can intermittently fail `apt-get update`
 with a Hash Sum mismatch** (a CDN metadata race on Google's end, unrelated to this repo) and abort
