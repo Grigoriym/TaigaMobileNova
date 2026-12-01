@@ -69,6 +69,8 @@ Still-open items live in [docs/revisit.md](../revisit.md); nothing here needs a 
 | 53 | [Broader excessive-requests audit: possible filter-driven double list-fetch, no search debounce anywhere](#53-broader-excessive-requests-audit-possible-filter-driven-double-list-fetch-no-search-debounce-anywhere) | ✅ resolved 2026-11-22 |
 | 65 | [`FiltersStorage.kanbanFilters` has no consumer](#65-filtersstoragekanbanfilters-has-no-consumer) | ✅ resolved 2026-11-23 |
 | 66 | [A pane's top bar can stay empty after a live window resize into two-pane](#66-a-panes-top-bar-can-stay-empty-after-a-live-window-resize-into-two-pane) | ✅ resolved 2026-12-01 |
+| 68 | [`code_analysis.yml` interpolates `github.head_ref` straight into a shell script](#68-code_analysisyml-interpolates-githubhead_ref-straight-into-a-shell-script) | ✅ resolved 2026-12-01 |
+| 69 | [`MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)](#69-markdowntextwidgetrendertest-asserts-before-the-markdown-has-rendered-flaky-on-ci) | ✅ resolved 2026-12-01 |
 | 46 | [No deep-link readiness plan yet (3 Navigation 3 patterns queued)](#46-no-deep-link-readiness-plan-yet-3-navigation-3-patterns-queued-for-whenever-links-are-added) | 🗑️ dropped 2026-11-23 |
 | 45 | [Tablet nav rail/permanent drawer still has no scroll safety net](#45-tablet-nav-railpermanent-drawer-still-has-no-scroll-safety-net) | ✅ resolved 2026-11-24 |
 
@@ -2638,3 +2640,38 @@ active).
 - Verified on `Pixel_Tablet` and `Pixel_10a`. `DrawerItemsBuilderTest` pins the primary set.
 - Full writeup:
   [docs/issues/2026-11-23-tablet-nav-rail-and-list-detail.md](../issues/2026-11-23-tablet-nav-rail-and-list-detail.md).
+
+## 68. `code_analysis.yml` interpolates `github.head_ref` straight into a shell script
+
+`.github/workflows/code_analysis.yml:83` (the "Debug coverage report" step) runs
+`echo "Current branch: ${{ github.head_ref || github.ref_name }}"`. A PR's branch name is chosen by
+whoever opens it, and `${{ }}` is substituted into the script before bash runs it, so a fork branch
+named with `$(...)` or `"; …` runs as shell in that job. actionlint flags it (2026-12-01, found while
+linting the setup-gradle change in entry 67). Fork PRs get no secrets and a read-only token, which
+limits the damage, but the step is debug output anyway.
+
+**Fix:** pass it through `env:` (`BRANCH: ${{ github.head_ref || github.ref_name }}`, then
+`echo "Current branch: $BRANCH"`), or delete the debug step. Needs a `Gate-change:` line.
+
+**Fix (2026-12-01):** the step now passes the branch, commit and base branch through `env:`
+(`CURRENT_BRANCH`, `CURRENT_COMMIT`, `BASE_BRANCH`) and echoes the shell variables. actionlint no
+longer reports the injection.
+
+## 69. `MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)
+
+`uikit/src/jvmTest/kotlin/com/grappim/taigamobile/uikit/widgets/text/MarkdownTextWidgetRenderTest.kt:21`
+calls `onNodeWithText("line one\nline two").assertExists()` straight after `setContent`, with no
+wait. `MarkdownTextWidget` parses asynchronously, so the node may not exist yet. It failed `dev`'s
+Code Analysis push run after #505 merged (run 46660724139, 2026-12-01: `Failed: assertExists`,
+`100 tests completed, 1 failed`). This is the same pattern archived entries 61 and 63 fixed in other
+tests.
+
+**Fix:** `waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("line one\nline two").fetchSemanticsNodes().isNotEmpty() }`
+before the assertion, as `ExpandableMarkdownTextTest` does. Grep the other Markdown render tests for
+an assertion with no wait before it.
+
+**Fix (2026-12-01):** the test now waits up to 5 s for the rendered text before asserting. The grep
+found one more no-wait case: `ExpandableMarkdownTextTest.shortTextNeverShowsExpandButton` asserted
+`Show more`/`Show less` don't exist straight after `setContent`. That can't flake, but it passed
+before anything rendered, so it proved nothing. It now waits for the text first. The other Markdown
+render tests already wait.

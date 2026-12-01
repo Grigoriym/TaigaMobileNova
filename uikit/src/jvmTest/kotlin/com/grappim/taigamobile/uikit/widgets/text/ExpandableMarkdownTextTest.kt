@@ -27,6 +27,10 @@ class ExpandableMarkdownTextTest {
             }
         }
 
+        // The Markdown renderer parses asynchronously; without this wait the button checks pass before anything renders.
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithText("Short text that doesn't need expansion").fetchSemanticsNodes().isNotEmpty()
+        }
         onNodeWithText("Show more").assertDoesNotExist()
         onNodeWithText("Show less").assertDoesNotExist()
     }
