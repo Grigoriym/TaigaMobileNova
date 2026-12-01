@@ -22,8 +22,6 @@ now that the table below covers everything left.
 | 52 | No way for a user to send debug logs when filing a bug report | M–L | this file |
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
 | 67 | CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429) | S–M | this file |
-| 68 | `code_analysis.yml` interpolates `github.head_ref` straight into a shell script | S | this file |
-| 69 | `MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI) | S | this file |
 
 ---
 
@@ -215,29 +213,3 @@ a PR opened after the first `dev` run with it shows no Central downloads.
 actually holds everything. Changes under `.github/` need a `Gate-change:` line (CI Guardrails). Lint
 the workflows with `actionlint` before pushing. To verify, open a second PR right after the first
 merges and check each job's log for no Central downloads (`--info` shows `Download https://…`).
-
-## 68. `code_analysis.yml` interpolates `github.head_ref` straight into a shell script
-
-`.github/workflows/code_analysis.yml:83` (the "Debug coverage report" step) runs
-`echo "Current branch: ${{ github.head_ref || github.ref_name }}"`. A PR's branch name is chosen by
-whoever opens it, and `${{ }}` is substituted into the script before bash runs it, so a fork branch
-named with `$(...)` or `"; …` runs as shell in that job. actionlint flags it (2026-12-01, found while
-linting the setup-gradle change in entry 67). Fork PRs get no secrets and a read-only token, which
-limits the damage, but the step is debug output anyway.
-
-**Fix:** pass it through `env:` (`BRANCH: ${{ github.head_ref || github.ref_name }}`, then
-`echo "Current branch: $BRANCH"`), or delete the debug step. Needs a `Gate-change:` line.
-
-## 69. `MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)
-
-`uikit/src/jvmTest/kotlin/com/grappim/taigamobile/uikit/widgets/text/MarkdownTextWidgetRenderTest.kt:21`
-calls `onNodeWithText("line one\nline two").assertExists()` straight after `setContent`, with no
-wait. `MarkdownTextWidget` parses asynchronously, so the node may not exist yet. It failed `dev`'s
-Code Analysis push run after #505 merged (run 46660724139, 2026-12-01: `Failed: assertExists`,
-`100 tests completed, 1 failed`). This is the same pattern archived entries 61 and 63 fixed in other
-tests.
-
-**Fix:** `waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("line one\nline two").fetchSemanticsNodes().isNotEmpty() }`
-before the assertion, as `ExpandableMarkdownTextTest` does. Grep the other Markdown render tests for
-an assertion with no wait before it.
-

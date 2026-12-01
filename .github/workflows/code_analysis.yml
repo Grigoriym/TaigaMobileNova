@@ -77,12 +77,16 @@ jobs:
         run: ./gradlew koverXmlReport
 
       - name: Debug coverage report
+        env:
+          CURRENT_BRANCH: ${{ github.head_ref || github.ref_name }}
+          CURRENT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_BRANCH: ${{ github.base_ref || 'N/A' }}
         run: |
             echo "Coverage report exists:"
             ls -la ./build/reports/kover/ || echo "Directory not found"
-            echo "Current branch: ${{ github.head_ref || github.ref_name }}"
-            echo "Current commit: ${{ github.event.pull_request.head.sha || github.sha }}"
-            echo "Base branch: ${{ github.base_ref || 'N/A' }}"
+            echo "Current branch: $CURRENT_BRANCH"
+            echo "Current commit: $CURRENT_COMMIT"
+            echo "Base branch: $BASE_BRANCH"
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v7

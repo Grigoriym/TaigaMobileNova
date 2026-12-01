@@ -1,6 +1,7 @@
 package com.grappim.taigamobile.uikit.widgets.text
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
 import com.grappim.taigamobile.uikit.theme.TaigaMobilePreviewTheme
@@ -18,6 +19,10 @@ class MarkdownTextWidgetRenderTest {
             }
         }
 
+        // The Markdown renderer parses asynchronously.
+        waitUntil(timeoutMillis = 5_000) {
+            onAllNodesWithText("line one\nline two").fetchSemanticsNodes().isNotEmpty()
+        }
         onNodeWithText("line one\nline two").assertExists()
     }
 }
