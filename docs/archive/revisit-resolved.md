@@ -68,6 +68,7 @@ Still-open items live in [docs/revisit.md](../revisit.md); nothing here needs a 
 | 58 | [`apk-size-check` runner is killed on Gradle-wrapper bump PRs](#58-apk-size-check-runner-is-killed-on-gradle-wrapper-bump-prs) | ✅ closed 2026-11-22 (did not reproduce) |
 | 53 | [Broader excessive-requests audit: possible filter-driven double list-fetch, no search debounce anywhere](#53-broader-excessive-requests-audit-possible-filter-driven-double-list-fetch-no-search-debounce-anywhere) | ✅ resolved 2026-11-22 |
 | 65 | [`FiltersStorage.kanbanFilters` has no consumer](#65-filtersstoragekanbanfilters-has-no-consumer) | ✅ resolved 2026-11-23 |
+| 66 | [A pane's top bar can stay empty after a live window resize into two-pane](#66-a-panes-top-bar-can-stay-empty-after-a-live-window-resize-into-two-pane) | ✅ resolved 2026-12-01 |
 | 46 | [No deep-link readiness plan yet (3 Navigation 3 patterns queued)](#46-no-deep-link-readiness-plan-yet-3-navigation-3-patterns-queued-for-whenever-links-are-added) | 🗑️ dropped 2026-11-23 |
 | 45 | [Tablet nav rail/permanent drawer still has no scroll safety net](#45-tablet-nav-railpermanent-drawer-still-has-no-scroll-safety-net) | ✅ resolved 2026-11-24 |
 
@@ -2523,6 +2524,42 @@ can't hold per-swimlane selections. Removed `kanbanFilters`/`changeKanbanFilters
 `FiltersStorage`, the `filters_kanban` key from `FiltersStorageImpl`, the matching
 `FakeFiltersStorage` members and `FiltersStorageImplTest` cases. No migration: nothing ever wrote
 the key, and `resetFilters()` clears the whole DataStore anyway. Kanban's behavior is unchanged.
+
+## 66. A pane's top bar can stay empty after a live window resize into two-pane
+
+**Where:** `PaneTopBarHost` (`composeApp/src/commonMain/kotlin/com/grappim/taigamobile/main/PaneTopBars.kt`).
+It's used by the Issues and user-story entries (`nav/IssueNavGraph.kt`, `nav/UserStoryNavGraph.kt`).
+
+**What:**
+- When a screen moves into a list-detail pane, `PaneTopBarHost` swaps `LocalTopBarConfig` to a
+  fresh per-pane `TopBarController`.
+- Screens write their bar from `LaunchedEffect`s keyed on their own state, not on the controller
+  (e.g. `IssuesScreen.kt:67`). If the switch happens inside one composition, those effects don't
+  re-run and the pane's bar stays empty until the screen's state changes. That would be a window
+  resized without recreating the activity: desktop, or Android free-form/split-screen resize.
+- Rotation on Android recreates the activity, and that path was verified fine on `Pixel_Tablet`
+  (2026-11-24).
+
+**Reproduced (2026-12-01)** by a Compose UI test, not by GUI. It runs a real `NavDisplay` +
+`rememberListDetailSceneStrategy` + `PaneTopBarHost` with a directive held in state, flipped from 1
+to 2 partitions. After the flip, the detail pane's bar was empty and the list pane's bar had its
+title. Nav3 moves the detail entry's content into the new scene without restarting it, so its
+`LaunchedEffect(Unit)` never re-ran. The list entry was composed fresh, so its effect ran. Keying the
+effect on the controller (`LaunchedEffect(controller)`) made both bars show their titles, and
+switching back to single-pane left the shell bar correct. Affected entries are the three with pane
+metadata: Issues list, Issue details and User story details.
+
+**Fix:** have each screen key its top-bar `LaunchedEffect` on
+`LocalTopBarConfig.current` as well. That's a mechanical change per screen that calls
+`topBarController.update`. Reproduce first on desktop by dragging the window across the 840dp
+breakpoint with an issue open.
+
+**Fix (2026-12-01):** keyed the top-bar `LaunchedEffect` on `topBarController` in `IssuesScreen`,
+`IssueDetailsScreen` and `UserStoryDetailsScreen`, so the effect re-runs when `PaneTopBarHost`
+swaps in a pane's controller. Verified on the desktop app under Xvfb: with Issue #3 open, widening
+the window from 600px to 1400px left the detail pane's bar empty on `dev` and filled it (title,
+back, ⋮) with the fix; shrinking back left the shell bar correct. The reproduction test used a
+stand-in screen and was not kept.
 
 ## 46. No deep-link readiness plan yet (3 Navigation 3 patterns queued for whenever links are added)
 

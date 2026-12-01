@@ -35,6 +35,23 @@ technique lives in the skill itself, not here — this file is only what's true 
   (see the gotcha below). `adb logcat -d | grep "Ktor.*REQUEST" | tail -1` shows the host.
   `adb shell pm clear com.grappim.taigamobile.fdroid.debug` then a fresh login is the quickest reset.
 
+## Desktop GUI checks (Xvfb)
+
+For a desktop-only behaviour (live window resize, keyboard shortcuts), run the desktop app on a
+virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdotool` are installed.
+
+- `Xvfb :99 -screen 0 2200x1400x24 &`, then `DISPLAY=:99 ./gradlew :composeApp:run` in the background.
+  The window is titled `Taiga Mobile` (`xdotool search --name "^Taiga Mobile$"`) and opens at 600×800.
+- There's no window manager, so `xdotool windowsize <id> W H` resizes it directly. That's a live
+  resize without recreating the composition, which Android never does.
+- Screenshot: `xwd -root -out s.xwd`, then `ffmpeg -i s.xwd -vf crop=W:H:X:Y s.png` using
+  `xdotool getwindowgeometry --shell` (ImageMagick isn't installed). Click at window X/Y + offset.
+- Log in at `http://127.0.0.1:9000` and tap **Yes** on the unencrypted-connection dialog. To clear the
+  prefilled URL, use End + BackSpaces: `xdotool key ctrl+a` doesn't select a Compose text field. Type
+  with `xdotool type --clearmodifiers`.
+- The desktop app shares the per-user app-data dir with gregory's own desktop runs, so a login here
+  persists there.
+
 ## App-specific gotchas
 
 - **A real Play in-app update can't be triggered on an emulator** (the app isn't installed from

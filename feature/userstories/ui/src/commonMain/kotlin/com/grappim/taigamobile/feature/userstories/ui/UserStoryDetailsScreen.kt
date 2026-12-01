@@ -111,7 +111,7 @@ fun UserStoryDetailsScreen(
     val descriptionState by viewModel.descriptionState.collectAsStateWithLifecycle()
     val mentionsState by viewModel.mentionsState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = state.toolbarTitle,

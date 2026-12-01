@@ -280,7 +280,8 @@ continuous process.
 content in `PaneTopBarHost` (`main/PaneTopBars.kt`).** Inside a multi-pane scene the shell's single
 top bar can show only one screen's actions. The host gives each pane its own `TopBarController`
 and bar, and hides the shell's. An entry without it writes into the hidden shell bar, so its title
-and ⋮ actions disappear on tablets. Keep it to two panes: mark a screen opened from a detail pane
+and ⋮ actions disappear on tablets. Key the screen's top-bar `LaunchedEffect` on `topBarController` too:
+a live window resize moves the screen into a pane without restarting its effects. Keep it to two panes: mark a screen opened from a detail pane
 `detailPane()`, not `extraPane()` (gregory, 2026-11-24). `listDetailPaneDirective()` (same file) keeps
 compact-height windows single-pane and limits Material's auto-focus into a new pane to keyboard
 input. Otherwise a phone in landscape loses its drawer's ≡, and touch users get the soft keyboard

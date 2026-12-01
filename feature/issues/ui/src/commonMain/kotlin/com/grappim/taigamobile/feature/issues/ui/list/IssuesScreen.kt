@@ -64,7 +64,7 @@ fun IssuesScreen(
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.canCreateIssue, isOffline) {
+    LaunchedEffect(topBarController, state.canCreateIssue, isOffline) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.issues),
