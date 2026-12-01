@@ -134,3 +134,4 @@ deleted — see `finalize`.
 - 2026-11-23: m3.material.io guideline pages return only the page title to WebFetch (JS-rendered), and its list-detail canonical-layout URL 404s; material-components-android's GitHub docs (raw.githubusercontent.com/.../docs/components/*.md) carry the same component guidance and load fine.
 - 2026-11-23: `ui.py tap/list` printed "no node found" for every target while a second emulator (another session's) was attached; its bare `adb` calls were failing with "more than one device". Fixed in the skill (exits with the adb error now); use `ANDROID_SERIAL`.
 - 2026-11-23: another session (wallosmobile) launched its app on the tablet emulator this session had booted, mid-retest. Coordinated over SendMessage; it moved to its own AVD.
+- 2026-12-01: `gh pr checks 506 --json name,link` failed with `unknown flag: --json`: this machine's `gh` has no `--json` on `pr checks`. Used the tab-separated plain output (`awk -F'\t'`, link in column 4) instead.

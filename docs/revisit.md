@@ -23,6 +23,7 @@ now that the table below covers everything left.
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
 | 67 | CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429) | S–M | this file |
 | 68 | `code_analysis.yml` interpolates `github.head_ref` straight into a shell script | S | this file |
+| 69 | `MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI) | S | this file |
 
 ---
 
@@ -226,4 +227,17 @@ limits the damage, but the step is debug output anyway.
 
 **Fix:** pass it through `env:` (`BRANCH: ${{ github.head_ref || github.ref_name }}`, then
 `echo "Current branch: $BRANCH"`), or delete the debug step. Needs a `Gate-change:` line.
+
+## 69. `MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)
+
+`uikit/src/jvmTest/kotlin/com/grappim/taigamobile/uikit/widgets/text/MarkdownTextWidgetRenderTest.kt:21`
+calls `onNodeWithText("line one\nline two").assertExists()` straight after `setContent`, with no
+wait. `MarkdownTextWidget` parses asynchronously, so the node may not exist yet. It failed `dev`'s
+Code Analysis push run after #505 merged (run 46660724139, 2026-12-01: `Failed: assertExists`,
+`100 tests completed, 1 failed`). This is the same pattern archived entries 61 and 63 fixed in other
+tests.
+
+**Fix:** `waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("line one\nline two").fetchSemanticsNodes().isNotEmpty() }`
+before the assertion, as `ExpandableMarkdownTextTest` does. Grep the other Markdown render tests for
+an assertion with no wait before it.
 
