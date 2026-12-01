@@ -21,6 +21,7 @@ now that the table below covers everything left.
 | 1 | ViewModels doing I/O in `init` | M–L | [koingraphtest issue](issues/2026-08-02-koingraphtest-leaks-coroutine-exceptions.md) |
 | 52 | No way for a user to send debug logs when filing a bug report | M–L | this file |
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
+| 67 | CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429) | S–M | this file |
 
 ---
 
@@ -151,3 +152,57 @@ The Android 17 `ACCESS_LOCAL_NETWORK` half of this entry was checked by gregory 
 (Android 17, API 37) on 2026-11-11 against a LAN Taiga; the permission flow worked.
 
 **Trigger:** any iOS LAN bug report, or an iOS device to test on.
+
+## 67. CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429)
+
+**Seen (2026-12-01):** PR #505's `desktop-package` job failed with `Received status code 429 from
+server: Too Many Requests` fetching
+`org.jetbrains.compose:gradle-plugin-internal-jdk-version-probe:1.12.2` from `repo.maven.apache.org`
+for `:composeApp:checkRuntime`. The `Configuration cache state could not be cached` line above it is
+a side effect of that failed download. A re-run passed. Maven Central now rejects heavy anonymous
+traffic with 429, so every artifact CI downloads instead of restoring from the cache is a chance to
+fail.
+
+**Why the cache doesn't prevent it** (from `.github/actions/android-setup-composite-action/action.yml`,
+the workflows, and `gh api repos/{owner}/{repo}/actions/caches`):
+
+1. **A job's own dependencies never reach the cache.** The `dev`-scoped cache that every PR restores
+   comes from `code_analysis.yml`, the only workflow that also runs on `push` to `dev`. It never runs
+   `packageDeb`/`packageRpm` or `apk-size-check`'s Diffuse build, so what those jobs alone need (such as
+   the jdk-version-probe jar) is missing from it. `build.yml` runs only on `pull_request`, and its jobs
+   get an exact key hit on the restored cache, so they never save ("Cache hit occurred on the primary
+   key …, not saving cache"). The same artifacts are downloaded from Central on every PR.
+2. **The cache key ignores the version catalog.** `actions/cache` keys on
+   `hashFiles('**/*.gradle*', '**/gradle-wrapper.properties')`. `gradle/libs.versions.toml` and
+   `build-logic/**/*.kt` aren't in it. After a dependency bump the key still hits exactly, nothing
+   is saved, and the new artifacts are downloaded on every run until some `*.gradle*` file changes.
+3. **Two caches cover the same directory.** `actions/setup-java` with `cache: 'gradle'` and the
+   explicit `actions/cache` step both restore and save `~/.gradle/caches`, about 2.3–2.7 GB each.
+   That doubles restore time and storage, and whichever restores last wins.
+4. **Four jobs resolve at once.** Each PR starts `build`, `apk-size-check` (which builds twice: the
+   base and the head), `desktop-package` and `code_analysis` in parallel, each resolving on its own. That
+   is a burst from one runner pool, which is exactly what a rate limiter catches.
+
+**Options (not decided):**
+
+- **A. Switch to `gradle/actions/setup-gradle`** in the composite action, replacing both caches. It
+  caches Gradle User Home in pieces, stores entries per job, and by default writes only from the default
+  branch (`dev`), with PRs read-only. It needs `build.yml` to also run on `push` to `dev` so its jobs
+  save their own entries. This is Gradle's own recommended setup and covers points 1–3.
+- **B. Minimal fix to the current setup:** add `gradle/libs.versions.toml` and `build-logic/**` to
+  the key, drop `cache: 'gradle'` from `setup-java`, and add a `push: dev` trigger to `build.yml`.
+  This covers 1–3 without a new action. It's still one coarse cache that whichever job saves first
+  wins, so the per-job gap can come back.
+- **C. Use a mirror first in CI:** an init script (CI only, local builds unchanged) that puts Google's
+  Maven Central mirror (`https://maven-central.storage-download.googleapis.com/maven2/`) ahead of
+  `mavenCentral()`. This takes CI's traffic off Sonatype entirely. Tradeoff: one more host trusted for
+  artifacts, and this repo has no `gradle/verification-metadata.xml` to check what it serves.
+- **D. Retry and back off:** Gradle retries some transient HTTP errors
+  (`org.gradle.internal.repository.max.tentatives`, `…initial.backoff`). Check in Gradle's source
+  whether 429 counts as retryable before relying on it. At most a supplement to A, B or C.
+
+**Leaning:** A, plus a `push: dev` trigger on `build.yml`. Add C only if 429s continue once the cache
+actually holds everything. Changes under `.github/` need a `Gate-change:` line (CI Guardrails). Lint
+the workflows with `actionlint` before pushing. To verify, open a second PR right after the first
+merges and check each job's log for no Central downloads (`--info` shows `Download https://…`).
+
