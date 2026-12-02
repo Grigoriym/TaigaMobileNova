@@ -90,7 +90,7 @@ jetbrainsAndroidxLifecycle = "2.11.0"
 jetbrainsNav3 = "1.2.0"
 grappimKit = "0.1.9"
 
-compose-bom = "2026.11.01"
+compose-bom = "2026.12.00"
 
 material = "1.14.0"
 activity-compose = "1.13.0"
