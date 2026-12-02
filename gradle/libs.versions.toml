@@ -80,7 +80,7 @@ koin-annotations = "4.2.2"
 koin-plugin = "1.2.3"
 
 # https://github.com/JetBrains/compose-multiplatform/releases
-jetbrainsComposeMultiplatform = "1.12.2"
+jetbrainsComposeMultiplatform = "1.13.0"
 jetbrainsNavigationEvent = "1.1.0"
 jetbrainsComposeMaterial3 = "1.13.0"
 jetbrainsComposeMaterial3Adaptive = "1.3.0"
