@@ -89,8 +89,10 @@ workarounds go in `docs/machine.local.md` (gitignored).
 **Never judge a Gradle gate by filtered output.** `-q` hid that Gradle never started (the jenv case
 above). `| grep … | head` swallowed a failed `:uikit:detekt`'s exit code. Write the full output to a
 log, check `$?`, and confirm the tests ran from `build/test-results/**/TEST-*.xml` counts. A detekt
-`NO-SOURCE` or zero findings proves nothing either: check the report's `number of kt files`
-(`build/reports/detekt/detekt.md`).
+`NO-SOURCE` or zero findings proves nothing either. Since detekt 2.0.0-alpha.7 the report has no
+`number of kt files` metric (statistics became an opt-in plugin), so plant a temporary violation of
+an active rule that needs no type resolution (e.g. `ForEachOnRange`: `(1..3).forEach { }`), run
+the module's `detekt`, confirm it fails, then delete the file.
 
 **Free memory before a heavy Gradle run, and run it in the foreground.** Idle Gradle/Kotlin daemons
 from earlier invocations keep ~5 GB each, and a running emulator another ~5.5 GB. Together they
@@ -525,6 +527,8 @@ Gate-change: what was widened, and why
 **A Renovate PR bumping one of those gated keys always fails guardrails** (its bot commit can't
 carry the line) — re-commit the bump with a `Gate-change:` line, e.g. folded into a combined deps PR
 (#487 did this for AGP 9.5.2).
+A `composeRules` bump can also need a matching `detekt` bump: 0.6.10 is built against detekt
+2.0.0-alpha.7's API and fails on alpha.6 with a missing `Config.valueOrNull` (#513). Land them together.
 
 This doesn't prevent widening a gate — it makes doing so silently impossible. It runs with no
 `paths-ignore`, unlike `build.yml`/`code_analysis.yml`, so a CLAUDE.md-only commit is still checked.

@@ -54,6 +54,8 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
 
 ## App-specific gotchas
 
+- **Settings → Attributes (Tags, Project Values) is shown only to a project admin** (`canSeeAttributes`).
+  Log in as the seeded `admin` to reach it; a non-admin's Settings has no Attributes row and no error.
 - **A real Play in-app update can't be triggered on an emulator** (the app isn't installed from
   Play). To check the prompt, temporarily set `isUpdateDownloaded = true` after a short `delay` in
   `MainActivity.onCreate`, build `:androidApp:assembleGplayDebug -PgplayBuild` (package
