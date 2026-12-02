@@ -21,6 +21,7 @@ now that the table below covers everything left.
 | 1 | ViewModels doing I/O in `init` | M–L | [koingraphtest issue](issues/2026-08-02-koingraphtest-leaks-coroutine-exceptions.md) |
 | 52 | No way for a user to send debug logs when filing a bug report | M–L | this file |
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
+| 70 | Kotlin 2.5.0 blocked by the Koin compiler plugin | S | this file |
 
 ---
 
@@ -151,3 +152,20 @@ The Android 17 `ACCESS_LOCAL_NETWORK` half of this entry was checked by gregory 
 (Android 17, API 37) on 2026-11-11 against a LAN Taiga; the permission flow worked.
 
 **Trigger:** any iOS LAN bug report, or an iOS device to test on.
+
+---
+
+## 70. Kotlin 2.5.0 blocked by the Koin compiler plugin
+
+Renovate PRs #515 and #517 (`kotlin` 2.4.21 → 2.5.0) and #516 (`kotlin-serialization-plugin` → 2.5.0)
+fail every compile task with `IrGenerationExtensionException: 'boolean
+org.jetbrains.kotlin.ir.util.IrUtilsKt.hasDefaultValue(IrValueParameter)'`, thrown from
+`org.koin.compiler.plugin.ir.KoinAnnotationProcessor.buildModuleCall`. The Koin compiler plugin
+(`koin-plugin` = 1.2.3 in `gradle/libs.versions.toml`, the latest release as of 2026-12-02) calls a
+Kotlin IR function that 2.5.0 removed. Upstream:
+[koin-compiler-plugin#152](https://github.com/InsertKoinIO/koin-compiler-plugin/issues/152).
+Nothing in this repo can fix it. The three PRs are left open on purpose (gregory, 2026-12-02).
+
+**Trigger:** a `koin-plugin` release that supports Kotlin 2.5. Merge that first, then rebase the
+Kotlin PRs and land all three version bumps in one combined PR (#515 and #517 change the same line;
+close one of them).
