@@ -527,6 +527,8 @@ Gate-change: what was widened, and why
 **A Renovate PR bumping one of those gated keys always fails guardrails** (its bot commit can't
 carry the line) — re-commit the bump with a `Gate-change:` line, e.g. folded into a combined deps PR
 (#487 did this for AGP 9.5.2).
+A `composeRules` bump can also need a matching `detekt` bump: 0.6.10 is built against detekt
+2.0.0-alpha.7's API and fails on alpha.6 with a missing `Config.valueOrNull` (#513). Land them together.
 
 This doesn't prevent widening a gate — it makes doing so silently impossible. It runs with no
 `paths-ignore`, unlike `build.yml`/`code_analysis.yml`, so a CLAUDE.md-only commit is still checked.
