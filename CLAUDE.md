@@ -511,28 +511,16 @@ from a previous run under different env vars. Confirmed the same trap for `-P` f
 reports at all until `--rerun-tasks` forced re-execution (see
 [docs/compose/stability-reports.md](docs/compose/stability-reports.md)).
 
-## CI Guardrails
+## CI
 
-`.github/workflows/guardrails.yml` (+ `.github/scripts/check-guardrails.sh`) fails a commit that
-touches `.github/`, `build-logic/`, `config/detekt/`, or `.editorconfig`; that touches
-`gradle/libs.versions.toml`'s `detekt`, `ktlint`, `composeRules`, `agp` or `kover` version keys
-specifically (a plain dependency bump — Renovate's usual PR — doesn't trip it, narrowed 2026-08-14
-after Renovate's own commits, which can never carry a `Gate-change:` line, failed guardrails on
-every PR); or that adds a new `@Ignore`/`@Suppress`, unless the commit message carries a line:
+`build.yml` (Android debug APKs, APK-size diff against the PR base, desktop packages) runs on PRs
+into `dev` and `master`, and on pushes to `dev`, so a fix committed onto a `release/vX.Y.Z` branch
+gets built too. `code_analysis.yml` (detekt, ktlint, Android lint, `jvmTest`, Kover + Codecov,
+`:koverVerify`) runs on PRs into both. Both skip docs-only changes (`paths-ignore`).
+Neither is a required status check; nothing blocks merging a red PR but discipline.
 
-```
-Gate-change: what was widened, and why
-```
-
-**A Renovate PR bumping one of those gated keys always fails guardrails** (its bot commit can't
-carry the line) — re-commit the bump with a `Gate-change:` line, e.g. folded into a combined deps PR
-(#487 did this for AGP 9.5.2).
-A `composeRules` bump can also need a matching `detekt` bump: 0.6.10 is built against detekt
+A `composeRules` bump can need a matching `detekt` bump: 0.6.10 is built against detekt
 2.0.0-alpha.7's API and fails on alpha.6 with a missing `Config.valueOrNull` (#513). Land them together.
-
-This doesn't prevent widening a gate — it makes doing so silently impossible. It runs with no
-`paths-ignore`, unlike `build.yml`/`code_analysis.yml`, so a CLAUDE.md-only commit is still checked.
-Run it locally before committing: `.github/scripts/check-guardrails.sh HEAD~1..HEAD`.
 
 **Validate a `.github/workflows/*.yml` edit locally before pushing** — `docker run --rm -v
 "$(pwd)":/repo -w /repo rhysd/actionlint:latest .github/workflows/<file>.yml` catches invalid
@@ -636,11 +624,7 @@ bumps `gradle/libs.versions.toml`, stubs the F-Droid/Play Store changelogs, and 
 `master`. Edit the changelog stubs and commit any fixes found during release testing directly onto
 that `release/vX.Y.Z` branch (small commits, same as any other work) — merging the PR auto-tags
 `vX.Y.Z`, `release.yml` builds and publishes it, and `release-finalize.yml` back-merges `master` into
-`dev`. **`guardrails.yml`'s range for a `release/* -> master` PR must diff against `dev`, not
-`master`** (fixed 2026-09-02, first release PR since that workflow shipped) — `master` only advances
-on releases, so diffing against it re-checks the entire dev-vs-master backlog instead of just the
-release branch's own commits. The `push`-triggered run on `master` after the merge needs no such
-special case: everything it re-checks already passed guardrails into `dev`.
+`dev`.
 
 **Merge the release PR with "Create a merge commit", never squash.** A squash leaves `master` with one
 commit that shares no history with `dev`. Then `release-finalize.yml`'s back-merge conflicts on any
@@ -773,8 +757,8 @@ well-verified one.
 
 If a task has one correct, computable answer, use a tool for it rather than following a fixed
 procedure by hand — a script or a hook can't skip a step or get one wrong the way a prose checklist
-can. `.github/scripts/check-guardrails.sh` is this project's own example: the gate rules are a
-script, not a mental checklist to re-derive each session. Reserve judgment for what actually needs
+can. `:koverVerify` is this project's own example: the coverage floor is a task, not a number to
+remember and re-check by hand each session. Reserve judgment for what actually needs
 it — ambiguous input, a plan, a choice between options.
 
 **Never guess an external artifact's exact name from convention — list or query the real source
@@ -785,7 +769,7 @@ a full round-trip before the mismatch is even visible. Confirmed three times: a 
 actual asset name vs. one built from the version tag (`docs/frictions.md` 2026-08-29), an
 `androidx` API's real signature vs. a sibling overload's shape (2026-08-15), and a CI runner's
 actual apt source filename vs. the legacy name referenced in its own build script (2026-09-09,
-PR #409) — see the CI Guardrails entry above for that case. Check with `gh api`/`ls`/reading the
+PR #409) — see the CI section above for that case. Check with `gh api`/`ls`/reading the
 real source before writing the fix, not after it fails once.
 
 ### Goal-Driven Execution
