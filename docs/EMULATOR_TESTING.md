@@ -6,9 +6,12 @@ technique lives in the skill itself, not here — this file is only what's true 
 
 ## Device facts
 
-- AVD: `Medium_Phone_API_36.1` (phone, compact width) and `Medium_Tablet` (tablet, confirmed
-  1280dp-wide landscape — expanded width; used for adaptive-navigation-suite verification,
-  see `docs/architecture/tablet-form-factor-support/`)
+- AVD: a phone (compact width) and a tablet (1280×800dp landscape, wide enough for the rail and
+  two-pane Issues). The original names were `Medium_Phone_API_36.1`/`Medium_Tablet`; each
+  machine's real names are in `docs/machine.local.md`.
+- **Other sessions' emulators may be running** (`koil36` belongs to another project). Check
+  `adb -s <serial> emu avd name`, and `export ANDROID_SERIAL=<serial>` before using the skill's
+  `ui.py`.
 - Package id(s): `com.grappim.taigamobile.fdroid.debug` (fdroid debug build — the
   `debug` build type adds its own `.debug` suffix on top of the `fdroid` flavor's
   `.fdroid` suffix, so the id is not just `com.grappim.taigamobile.fdroid`). Release
@@ -24,14 +27,41 @@ technique lives in the skill itself, not here — this file is only what's true 
   `LoginViewModel.SERVER_REGEX` requires a dotted hostname, so `10.0.2.2` works but bare
   `localhost` would not (see `docs/archive/revisit-resolved.md` #29 and memory `local-taiga-instance`).
   The app shows an "Unencrypted connection" confirm dialog for plain `http://` — tap
-  **Yes** to proceed (this is expected for a self-hosted/LAN server, not a bug).
+  **Yes** to proceed (this is expected for a self-hosted/LAN server, not a bug). On an API 37 AVD
+  the system "nearby devices" (`ACCESS_LOCAL_NETWORK`) dialog comes first, on the first login after
+  an install or `pm clear` — tap **Allow**, then **Yes**.
 - **Before driving anything, check which server the installed app is logged in to** — the phone AVD
   has twice been left logged in to the custom-headers proxy at `:9100`, which usually isn't running
   (see the gotcha below). `adb logcat -d | grep "Ktor.*REQUEST" | tail -1` shows the host.
   `adb shell pm clear com.grappim.taigamobile.fdroid.debug` then a fresh login is the quickest reset.
 
+## Desktop GUI checks (Xvfb)
+
+For a desktop-only behaviour (live window resize, keyboard shortcuts), run the desktop app on a
+virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdotool` are installed.
+
+- `Xvfb :99 -screen 0 2200x1400x24 &`, then `DISPLAY=:99 ./gradlew :composeApp:run` in the background.
+  The window is titled `Taiga Mobile` (`xdotool search --name "^Taiga Mobile$"`) and opens at 600×800.
+- There's no window manager, so `xdotool windowsize <id> W H` resizes it directly. That's a live
+  resize without recreating the composition, which Android never does.
+- Screenshot: `xwd -root -out s.xwd`, then `ffmpeg -i s.xwd -vf crop=W:H:X:Y s.png` using
+  `xdotool getwindowgeometry --shell` (ImageMagick isn't installed). Click at window X/Y + offset.
+- Log in at `http://127.0.0.1:9000` and tap **Yes** on the unencrypted-connection dialog. To clear the
+  prefilled URL, use End + BackSpaces: `xdotool key ctrl+a` doesn't select a Compose text field. Type
+  with `xdotool type --clearmodifiers`.
+- The desktop app shares the per-user app-data dir with gregory's own desktop runs, so a login here
+  persists there.
+
 ## App-specific gotchas
 
+- **Settings → Attributes (Tags, Project Values) is shown only to a project admin** (`canSeeAttributes`).
+  Log in as the seeded `admin` to reach it; a non-admin's Settings has no Attributes row and no error.
+- **A real Play in-app update can't be triggered on an emulator** (the app isn't installed from
+  Play). To check the prompt, temporarily set `isUpdateDownloaded = true` after a short `delay` in
+  `MainActivity.onCreate`, build `:androidApp:assembleGplayDebug -PgplayBuild` (package
+  `com.grappim.taigamobile.debug`), and revert before committing. The snackbar shows "An update has
+  just been downloaded" / "Restart" above the nav bar. Restart reaches Play's
+  `DevTriggeredUpdateService`, which answers `error.code=-7` (no downloaded update) — expected, no crash.
 - **Upgrade tests from v2.2.3 or older need an API ≤ 36 AVD.** Builds before the Android 17
   local-network change (#468) don't request `ACCESS_LOCAL_NETWORK`, so on an API 37 AVD their
   login just times out (`ConnectTimeoutException` to `10.0.2.2:9000`, while shell `nc` connects).
@@ -61,14 +91,14 @@ technique lives in the skill itself, not here — this file is only what's true 
   `input keyevent KEYCODE_BACK` dismisses the keyboard without navigating away from the
   screen; re-dump/re-screenshot after that before tapping a button below the fold.
 - Post-login landing screen is **"Select Project"** (`Search projects` field + an
-  `Owner`-grouped list) — this is the seeded local instance's three projects: `empty
-  (empty)`, `additional (main-3)`, `Main project (main-2)`.
-- **On `Medium_Tablet`, `NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo` resolves to
-  `NavigationRail` (narrow icon-over-label column), not `NavigationDrawer`**, even though the
-  AVD's landscape width is ~1280dp — comfortably past the 840dp expanded-width breakpoint.
-  Confirmed 2026-08-15 verifying tablet checklist step 4. Don't assume EXPANDED width alone
-  guarantees a permanent drawer in this API; a rail is a legitimate result too and both count as
-  the "medium/expanded" `NavigationSuiteScaffold` path.
+  `Owner`-grouped list). The local instance's projects change when it is re-seeded: on 2026-11-22
+  `admin` saw `main-project` (id 1) and `user1-project-private`, not the `main-2`/`main-3` older
+  docs name. List them with `GET /api/v1/projects` rather than trusting a slug from a doc.
+- **On the tablet the app shows Material's expandable `WideNavigationRail`**: collapsed to 7
+  destinations, expanded via the ≡ button at the top of the rail (`content-desc` "Expand
+  navigation" / "Collapse navigation"). `MainScreen` passes `WideNavigationRailCollapsed` itself
+  rather than a library default. A compact-height window (a phone in landscape) gets the modal
+  drawer instead.
 - **A fresh `Medium_Tablet` boot pre-fills the login server-URL field with a stale LAN IP**, same
   as the phone AVD gotcha above — clear it the same way before typing `http://10.0.2.2:9000`.
 - **`Medium_Tablet` can cold-boot with no IPv4 default route at all**, even though DHCP reports a
@@ -94,6 +124,9 @@ technique lives in the skill itself, not here — this file is only what's true 
   investigated — candidates are `MainActivity`'s `setContent`/`savedInstanceState` handling, or
   `rememberNavigationState`'s `SavedStateConfiguration` not actually being persisted into the
   Activity bundle. See `docs/architecture/vm-lifecycle-hardening/IMPLEMENTATION_PLAN.md`.
+  **Top-level screens are the exception:** backgrounded on Issues, Epics or Backlog (drawer
+  sections, `TOP_LEVEL_KEYS`), `am kill` + relaunch restores straight onto that screen (6 of 6 on
+  Issues, 2026-11-22, `docs/issues/2026-11-22-excessive-list-requests-and-filter-wipe.md`).
 - **A stylus first-run tutorial ("Try out your stylus") can pop up over the first tap on
   `Medium_Tablet`** after a fresh-ish boot, identical in shape to the phone AVD's first-run-tutorial
   gotcha elsewhere in this skill — it eats the tap with no error. Screenshot before trusting a tap
@@ -125,3 +158,23 @@ technique lives in the skill itself, not here — this file is only what's true 
   proxy fixture at `http://10.0.2.2:9100` (`docs/custom-request-headers/IMPLEMENTATION_PLAN.md`).
   Every list then shows "Connection error". `adb logcat | grep "Ktor.*REQUEST"` shows which host the
   app is calling; log out (Settings → Log out) and log back in at `http://10.0.2.2:9000`.
+- **Counting the app's API requests per action.** Debug builds log every call under the `Ktor` tag.
+  `adb logcat -c`, do the action, then
+  `adb logcat -d | grep -E " Ktor *: REQUEST: " | sed -E 's/.*api\/v1\///'`. A request cancelled by
+  `flatMapLatest` shows up as `REQUEST <url> failed with exception`. To make a saved filter's counts
+  change on the server, create an issue in that status through the REST API (token from
+  `POST /api/v1/auth` with `{"type":"normal","username":"admin","password":"admin"}`) and delete
+  it afterwards. Saved filters are in `files/datastore/taiga_session_filters_storage.preferences_pb`
+  (`run-as … cat | strings`; an empty selection reads `{}`). Backgrounding on Issues/Epics/Backlog
+  then `am kill` restores straight onto that screen. Worked example:
+  `docs/issues/2026-11-22-excessive-list-requests-and-filter-wipe.md`.
+- **Work-item details hide content until expanded, by design.** A description taller than 6 lines
+  (`ExpandableMarkdownText`, 6×24 dp) is clipped behind **Show more** / **Show less**, and the
+  Custom fields, Attachments and Comments sections start collapsed (`N Comments` header with a
+  chevron). Expand before judging that a line, checkbox or comment is missing.
+- **The tablet AVD's route to the host drops again after a while, not only at cold boot.** A
+  request then fails with `ConnectException` / "Waiting limit exceeded", even right after a wifi
+  toggle while the network settles. Toggle wifi, wait ~10 s, confirm with
+  `adb shell "run-as com.grappim.taigamobile.fdroid.debug sh -c 'nc -z -w 3 10.0.2.2 9000; echo \$?'"`,
+  then tap Retry (2026-11-24).
+

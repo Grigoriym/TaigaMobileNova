@@ -7,6 +7,18 @@ on:
     pull_request:
         branches:
             - dev
+            - master
+        paths-ignore:
+            - '**.md'
+            - 'docs/**'
+            - 'art/**'
+            - 'playstore/**'
+            - 'fastlane/metadata/**'
+            - 'LICENSE'
+    # Runs on dev too, so each job's dependencies land in the dev-scoped cache that PRs restore.
+    push:
+        branches:
+            - dev
         paths-ignore:
             - '**.md'
             - 'docs/**'
@@ -55,6 +67,7 @@ jobs:
         run: ./gradlew :androidApp:assembleGplayDebug -PgplayBuild
 
   apk-size-check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     env:
         TAIGA_PATH_D: ${{ secrets.TAIGA_PATH_D }}
@@ -81,16 +94,22 @@ jobs:
             mkdir -p apk-diff
             cp androidApp/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk apk-diff/head.apk
 
+      # A separate worktree, so the workspace keeps the PR's own .github/actions: the runner reads the
+      # composite action's definition again for its post steps at the end of the job.
       - name: Check out PR base (${{ github.event.pull_request.base.sha }})
+        env:
+            BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-            git fetch --depth=1 origin ${{ github.event.pull_request.base.sha }}
-            git checkout ${{ github.event.pull_request.base.sha }}
+            git fetch --depth=1 origin "$BASE_SHA"
+            git worktree add "$RUNNER_TEMP/base" "$BASE_SHA"
+            cp taigamobilenova_debug.jks "$RUNNER_TEMP/base/"
 
       - name: Assemble fdroid debug (base)
+        working-directory: ${{ runner.temp }}/base
         run: ./gradlew :androidApp:assembleFdroidDebug
 
       - name: Save base APK
-        run: cp androidApp/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk apk-diff/base.apk
+        run: cp "$RUNNER_TEMP/base/androidApp/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk" apk-diff/base.apk
 
       - name: Diff APK size
         id: diffuse

@@ -57,6 +57,23 @@ Still-open items live in [docs/revisit.md](../revisit.md); nothing here needs a 
 | 51 | [Switching drawer sections is recorded on the back stack, so back cascades through prior sections](#51-switching-drawer-sections-is-recorded-on-the-back-stack-so-back-cascades-through-prior-sections) | ✅ resolved 2026-09-07 |
 | 54 | [`containsMention` triggers a wasted watchers-refresh for a `@typo'd-name` that isn't a real member](#54-containsmention-triggers-a-wasted-watchers-refresh-for-a-typod-name-that-isnt-a-real-member) | ✅ resolved 2026-09-11 |
 | 61 | [`EditDescriptionContentTest`'s preview assertion doesn't wait for async Markdown parsing](#61-editdescriptioncontenttests-preview-assertion-doesnt-wait-for-async-markdown-parsing) | ✅ resolved 2026-11-15 |
+| 55 | [CLAUDE.md's "grappim-kit Modules" section had become a worked-example catalogue](#55-claudemds-grappim-kit-modules-section-had-become-a-worked-example-catalogue) | ✅ resolved 2026-11-22 |
+| 56 | [Two unused vector copies of the old launcher logo, plus an unused tint color](#56-two-unused-vector-copies-of-the-old-launcher-logo-plus-an-unused-tint-color) | ✅ resolved 2026-11-22 |
+| 59 | [Read-only Markdown rendering likely diverges from Taiga's (single newlines, 2-space nested lists)](#59-read-only-markdown-rendering-likely-diverges-from-taigas-single-newlines-2-space-nested-lists) | ✅ resolved 2026-11-22 |
+| 60 | [`MarkdownTextWidget` applies its `modifier` twice when `onClick` is null](#60-markdowntextwidget-applies-its-modifier-twice-when-onclick-is-null) | ✅ resolved 2026-11-22 |
+| 62 | [`CreateCommentBar`'s Markdown toolbar still edits the text while offline](#62-createcommentbars-markdown-toolbar-still-edits-the-text-while-offline) | ✅ resolved 2026-11-22 |
+| 63 | [Markdown-preview UI tests wait with `waitUntil`'s 1 s default, which times out under a full `jvmTest` run](#63-markdown-preview-ui-tests-wait-with-waituntils-1-s-default-which-times-out-under-a-full-jvmtest-run) | ✅ resolved 2026-11-22 |
+| 64 | [`androidApp` has no detekt/ktlint, so CI never lints it](#64-androidapp-has-no-detektktlint-so-ci-never-lints-it) | ✅ resolved 2026-11-22 |
+| 47 | [`guardrails.yml`'s `push` trigger on `master` still diffs the wrong range after a release merge](#47-guardrailsymls-push-trigger-on-master-still-diffs-the-wrong-range-after-a-release-merge) | ✅ closed 2026-11-22 (one-off, not recurring) |
+| 58 | [`apk-size-check` runner is killed on Gradle-wrapper bump PRs](#58-apk-size-check-runner-is-killed-on-gradle-wrapper-bump-prs) | ✅ closed 2026-11-22 (did not reproduce) |
+| 53 | [Broader excessive-requests audit: possible filter-driven double list-fetch, no search debounce anywhere](#53-broader-excessive-requests-audit-possible-filter-driven-double-list-fetch-no-search-debounce-anywhere) | ✅ resolved 2026-11-22 |
+| 65 | [`FiltersStorage.kanbanFilters` has no consumer](#65-filtersstoragekanbanfilters-has-no-consumer) | ✅ resolved 2026-11-23 |
+| 66 | [A pane's top bar can stay empty after a live window resize into two-pane](#66-a-panes-top-bar-can-stay-empty-after-a-live-window-resize-into-two-pane) | ✅ resolved 2026-12-01 |
+| 67 | [CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429)](#67-ci-keeps-downloading-from-maven-central-despite-the-gradle-cache-and-central-now-rate-limits-429) | ✅ resolved 2026-12-01 |
+| 68 | [`code_analysis.yml` interpolates `github.head_ref` straight into a shell script](#68-code_analysisyml-interpolates-githubhead_ref-straight-into-a-shell-script) | ✅ resolved 2026-12-01 |
+| 69 | [`MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)](#69-markdowntextwidgetrendertest-asserts-before-the-markdown-has-rendered-flaky-on-ci) | ✅ resolved 2026-12-01 |
+| 46 | [No deep-link readiness plan yet (3 Navigation 3 patterns queued)](#46-no-deep-link-readiness-plan-yet-3-navigation-3-patterns-queued-for-whenever-links-are-added) | 🗑️ dropped 2026-11-23 |
+| 45 | [Tablet nav rail/permanent drawer still has no scroll safety net](#45-tablet-nav-railpermanent-drawer-still-has-no-scroll-safety-net) | ✅ resolved 2026-11-24 |
 
 ---
 
@@ -2208,3 +2225,526 @@ flake) or something in its layout makes the parse land sooner. Add the same `wai
 every run, on a clean tree too. The bare `onNodeWithText("plain strong", substring = true).assertExists()` became
 `waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("plain strong", substring = true).fetchSemanticsNodes().isNotEmpty() }`.
 Passed 3/3 with `--rerun`, then the full `jvmTest`. The longer timeout matches `docs/revisit.md` entry 63.
+
+## 55. CLAUDE.md's "grappim-kit Modules" section had become a worked-example catalogue
+
+Listed in `docs/revisit.md`'s index table, but the section body was never written. CLAUDE.md's
+"grappim-kit Modules" section had grown to ~180 lines of per-swap narrative (eleven swaps). That is
+the shape CLAUDE.md's own "Keeping this file lean" rule says to move out into `docs/`, the same way
+the Kover heuristics went to `docs/testing/kover-coverage-heuristics.md`.
+
+**Fix (2026-11-22):** moved the per-swap narrative verbatim to
+[docs/grappim-kit/swaps.md](../grappim-kit/swaps.md). CLAUDE.md keeps a short section that links to
+it, plus the general rules the swaps taught (diff published sources first, same-package implicit
+references, `api` vs `implementation`, central `build-logic` wiring, kover aggregation on deletion,
+explicit Koin providers, `androidApp` DI being invisible to `KoinGraphTest`, keeping persisted
+identifiers stable).
+
+## 56. Two unused vector copies of the old launcher logo, plus an unused tint color
+
+`androidApp/src/main/res/drawable/ic_launcher_foreground.xml` and its byte-identical copy
+`uikit/src/commonMain/composeResources/drawable/ic_launcher_foreground.xml` are a split two-colour
+fir tree — the original project's logo, not the current forest illustration. Nothing references
+either: the adaptive icon and the splash screen (`androidApp/src/main/res/values/themes.xml:20`)
+both use the raster `@mipmap/ic_launcher_foreground`, and no Kotlin file uses a
+`Res.drawable.ic_launcher_foreground` accessor (grep, 2026-10-28). The `androidApp` copy also
+shadows the mipmap's name, which misled the issue 450 investigation
+(`docs/issues/450-add-monochrome-icon.md`) into treating it as the current logo.
+
+`ic_launcher_foreground_tint` (`androidApp/src/main/res/values/colors.xml`,
+`values-night/colors.xml`) is also defined and referenced nowhere; remove it with them.
+
+Desktop packaging (`art/taiga-mobile-logo.*`), iOS (`AppIcon.appiconset`) and the in-app logo
+(`uikit`'s `taiga_mobile_logo.png`) don't use these files either (checked 2026-10-30).
+
+A removal was made and reverted in PR 451 after an install showed a black icon background. The black
+came from `ic_launcher_background_tint`, which was black in light mode and has since been replaced
+with white, so it is not a reason to keep these files.
+
+**Trigger:** any time; optional cleanup. Build both Android flavors and the desktop jar after
+deleting, and check the launcher icon on a device.
+
+**Fix (2026-11-22):** deleted both `ic_launcher_foreground.xml` copies and the
+`ic_launcher_foreground_tint` color from `values/` and `values-night/`. A repo-wide grep turned up
+no references first. Both Android flavors and the desktop jar build. On `Pixel_10a` (API 37) the
+fdroid debug splash still shows the current forest illustration on white, since it draws
+`@mipmap/ic_launcher_foreground` just like the adaptive icon does.
+
+## 60. `MarkdownTextWidget` applies its `modifier` twice when `onClick` is null
+
+Found during markdown-editor checklist step 6 (2026-11-14). `MarkdownTextWidget`
+(`uikit/.../widgets/text/MarkdownTextWidget.kt`, the `Markdown(modifier = ...)` call) builds its
+modifier as `modifier.then(if (onClick != null) Modifier.clickable { … } else modifier)`, so with
+no `onClick` the caller's modifier chain runs twice. Padding is doubled, and passing
+`Modifier.verticalScroll(...)` nests a scroll inside itself and crashes with "Vertically scrollable
+component was measured with an infinity maximum height constraints". The `else` branch should be
+`Modifier`. The edit-description Preview works around it by putting the scroll on a wrapping
+`Box` (`WorkItemEditDescriptionScreen.kt`).
+
+**Check:** every `MarkdownTextWidget(` call site that passes a `modifier` and no `onClick`. A
+padding modifier there renders with double padding today, so fixing it changes spacing on screen.
+Drive those screens on the emulator before and after.
+
+**Fix (2026-11-22):** the `else` branch is now `Modifier`. Two call sites pass a padding modifier
+and no `onClick`. On `Pixel_10a` (420 dpi): `CommentsSectionWidget`'s comment text now sits 11 px
+(4 dp) right of the avatar, where it used to be 8 dp. `CustomFieldsWidget`'s read-only rich-text
+value sits 42 px (16 dp) inside its box, lined up with the plain-text field above it, where it used
+to be 32 dp. `WorkItemEditDescriptionScreen`'s wrapping-`Box` workaround still works and was left as it is.
+
+## 62. `CreateCommentBar`'s Markdown toolbar still edits the text while offline
+
+Found during markdown-editor checklist step 9 (2026-11-15). When `isOffline` is true the comment field is disabled
+(`enabled = !isOffline`) and the send button too, but `MarkdownToolbar` has no `enabled` parameter, so its formatting
+buttons still apply transforms to the text the user can't otherwise edit. Nothing is sent, so it's cosmetic. Per the
+Offline State Pattern in CLAUDE.md, write actions should be disabled offline: give `MarkdownToolbar`
+(`uikit/.../widgets/editor/MarkdownToolbar.kt`) an `enabled` flag that the formatting buttons respect, and pass
+`!isOffline` from `CreateCommentBar`. The other three toolbar sites don't disable their fields offline, so check
+whether they should too before deciding the flag's scope.
+
+**Fix (2026-11-22):** `MarkdownToolbar` gained `enabled: Boolean = true`, and the formatting
+buttons use `enabled && !isPreview`. Only `CreateCommentBar` passes `!isOffline`, because the other
+three sites (`WikiCreatePageScreen`, `WorkItemEditDescriptionScreen`, `CreateTaskScreen`) keep their
+text fields editable offline, so their toolbars stay enabled to match. Added
+`MarkdownToolbarTest.formattingButtonsAreDisabledWhenNotEnabled`. On `Pixel_10a`, with airplane mode
+on, the Bold/Italic buttons' clickable nodes report `enabled="false"`, and they come back once the
+network returns. The Edit/Preview toggle stays enabled.
+
+## 63. Markdown-preview UI tests wait with `waitUntil`'s 1 s default, which times out under a full `jvmTest` run
+
+Found during markdown-editor checklist step 10 (2026-11-15). `CreateCommentBarTest.previewRendersTheMarkdownAndEditRestoresTheField`
+(`uikit/src/jvmTest/.../widgets/CreateCommentBarTest.kt:146`) failed once with `ComposeTimeoutException: Condition still not
+satisfied after 1000 ms` during a full `./gradlew jvmTest ktlintCheck … compileKotlinIosArm64` run that overlapped an emulator
+cold boot, then passed 3/3 on its own (`--rerun`). The renderer parses asynchronously, and 1 s isn't enough headroom on a
+loaded machine. Step 10's `WorkItemDescriptionWidgetTest` waits with `timeoutMillis = 5_000`. Do the same for the other
+`waitUntil`s that wait on rendered Markdown: `CreateCommentBarTest`, `WikiCreatePageScreenContentTest`,
+`CreateTaskScreenContentTest`.
+
+**Fix (2026-11-22):** the `waitUntil` in all three tests now passes `timeoutMillis = 5_000`.
+ktlint wrapped the longer call onto three lines. Full `./gradlew jvmTest` is green.
+
+## 64. `androidApp` has no detekt/ktlint, so CI never lints it
+
+Found 2026-11-21 (PR #491): `./gradlew :androidApp:ktlintCheck :androidApp:detekt` failed with "Task not found".
+`configureLinting()` (`build-logic/convention/src/main/kotlin/com/grappim/taigamobile.buildlogic/Quality.kt`) is only
+called from `KmpLibraryConventionPlugin` and `KmpLibraryComposeConventionPlugin`, so the `taigamobile.android.application`
+module (`MainActivity.kt`, `TaigaApp.kt`, the flavor `AppUpdateModule`s) is skipped by `code_analysis.yml`'s root
+`./gradlew detekt` / `ktlintCheck`. Fix: call `configureLinting()` from the Android application convention plugin too,
+check that its source-set layout (`src/main`, `src/gplay`, `src/fdroid`) is covered, and fix whatever findings it
+surfaces. It touches `build-logic/`, so the commit needs a `Gate-change:` line.
+
+**Fix (2026-11-22):** `AndroidApplicationConventionPlugin` now calls `configureLinting()`.
+ktlint-gradle picked up the `main`/`gplay`/`fdroid` source sets on its own. detekt reported
+`NO-SOURCE` at first: on AGP 9's built-in Kotlin, the Kotlin source sets in the `kotlin` extension
+exist, but their `srcDirs` are empty. The directories live on the Android source sets instead
+(`ApplicationExtension.sourceSets[*].kotlin.directories`), which `configureLinting()` now adds.
+detekt's report confirms it scanned all 11 `androidApp` files (0 findings). ktlint found 4 issues
+(`class-signature` in `AppInfoProviderImpl`, `final-newline` in `CrashlyticsTree`,
+`import-ordering` in `ImageLoaderProvider`), all fixed by `ktlintMainSourceSetFormat`.
+
+## 59. Read-only Markdown rendering likely diverges from Taiga's (single newlines, 2-space nested lists)
+
+Found during markdown-editor checklist step 1 (2026-11-14). Taiga renders with Python-Markdown
+plus `nl2br`, so a single newline in a description is a hard `<br>`. Nested lists need 4-space
+indentation: `- a\n  - b` renders flat (see
+[markdown-editor IMPLEMENTATION_PLAN.md](features/markdown-editor/IMPLEMENTATION_PLAN.md), Open
+questions → 1). `MarkdownTextWidget` (`uikit/.../widgets/text/MarkdownTextWidget.kt`) passes
+the text straight to `multiplatform-markdown-renderer`, with only `@mention` rewriting. That
+renderer is CommonMark/GFM, so a single newline should come out as a soft break: a description
+typed as two lines on the web would show as one line in the app. **Unverified on device.** It's
+inferred from the renderer's flavour and the lack of any newline preprocessing.
+
+**Check:** save `line one\nline two` as a description on the local instance and open it on the
+emulator. A fix (e.g. turning single newlines into hard breaks outside code blocks before
+rendering) belongs with the markdown-editor work, if option A's Preview lands, or on its own.
+
+**Fix (2026-11-22):** confirmed on the emulator first: a user story saved via the API as
+`line one\nline two` showed as one line, while Taiga's own `description_html` had a `<br>`.
+`MarkdownTextWidget` now passes `markdownAnnotator(config = markdownAnnotatorConfig(eolAsNewLine = true))`
+to `Markdown`. `multiplatform-markdown-renderer` 0.46.0 then emits each paragraph `EOL` token as
+`\n` rather than a space. It's a renderer setting, not a text rewrite, so `sourceOffset`'s
+checkbox-toggle mapping is unaffected. An explicit hard break (two trailing spaces) still gives
+one break, not two (the library skips the `EOL` after a `HARD_LINE_BREAK`). Code blocks are unchanged.
+`MarkdownTextWidgetRenderTest` (`uikit` `jvmTest`) covers it and fails without the fix.
+
+**2-space nested lists were left as they are, on purpose.** The app nests `- a\n  - b`, while
+Taiga renders it flat. The app's own editor indents with 4 spaces (`MarkdownFormatting.kt`'s
+`INDENT`), so text written in the app nests in both places. Only text written elsewhere with
+2 spaces differs, and the app's nesting is what its author meant. Flattening it to match Taiga
+would mean writing a preprocessor that makes the app render worse.
+
+## 47. `guardrails.yml`'s `push` trigger on `master` still diffs the wrong range after a release merge
+
+**Where:** `.github/workflows/guardrails.yml`, "Work out the range to check" step, the `else`
+branch (the `push` event path, used for pushes to `dev` and `master`).
+
+**What:** fixed the `pull_request` path for `release/* -> master` PRs in this session (PR #379,
+v2.2.0) — it now diffs `origin/dev..HEAD` instead of `origin/master..HEAD`, since master only
+advances on releases and the old range re-checked weeks of already-gated dev history. The `push`
+path has the identical root problem and was **not** touched: once a release PR merges,
+`push: branches: [master]` fires with `github.event.before` = the previous master tip (the last
+release) and `HEAD` = the new tip (the whole dev backlog just merged in). That range will re-trip
+the same old, already-gated commits this session just fixed the PR-side check for.
+
+**Consequence:** low — the merge has already happened by the time this run fires, so a failure here
+doesn't block anything (unlike the PR check). It just leaves a red X on `master`'s history after
+every release, which is misleading (it reads as "this release broke guardrails," but the commits it
+flags predate the release entirely).
+
+**Why deferred:** out of scope for unblocking PR #379, which only needed the `pull_request` path
+fixed. Same fix shape applies (`before` should become `dev`'s tip rather than the previous
+`master` tip when the pushed range looks like a release merge), but it needs its own verification —
+there's no in-flight release-merge push to test against right now, and `github.event.before` isn't
+easily fake-able locally the way `check-guardrails.sh <range>` is.
+
+**Trigger:** next time a release PR merges into `master`, check whether the resulting `push`-triggered
+guardrails run on `master` failed. If it did (for the reason above, not a real new violation), fix
+the `else` branch the same way: when the event is a push to `master` and `before` is not an ancestor
+of `dev`'s current tip reachable within the release-only commits, use `dev`'s merge-base instead.
+
+**Closed (2026-11-22), not fixed:** the misleading red X only happened once. Re-running
+`.github/scripts/check-guardrails.sh "<merge>^1..<merge>"` locally on each release merge into
+`master` gives the same results as CI did: v2.2.0 (`5702b4d6`) fails, and v2.2.1 (`155a641b`),
+v2.2.2 (`910971c8`), v2.2.3 (`40ae4d4d`) and v2.3.0 (`1af1e815`) all pass. v2.2.0's range was
+the only one holding ungated commits. 7 of the 9 flagged commits predate the workflow itself
+(`80df72e2`, #353). The other 2 are Renovate's detekt and composeRules bumps (#340, #341), merged
+the next day without a `Gate-change:` line. Every later release range holds only commits that
+already passed guardrails on their way into `dev`, so the push range is clean without any special
+case. A future failure on that run is therefore a real signal (an ungated commit reached `dev`),
+not noise, and the `else` branch stays as it is.
+
+## 58. `apk-size-check` runner is killed on Gradle-wrapper bump PRs
+
+On PR #466 (Gradle 9.8.2 → 9.9.1, 2026-11-13) the `apk-size-check` job was cancelled twice with
+`The runner has received a shutdown signal` — once mid base-APK build (run 42865533809, first
+attempt), once in the diff step on the rerun. The AGP bump PR #448, run the same day on the
+unchanged wrapper, passed the same job. Unverified hypothesis: the job builds the PR head then
+checks out the base in the same runner, so a wrapper bump leaves two different Gradle daemons
+resident and the runner runs out of memory. A `./gradlew --stop` between the two builds would
+test it.
+
+**Trigger:** the next Renovate Gradle-wrapper PR failing this job the same way.
+
+**Closed (2026-11-22), did not reproduce:** the next Renovate wrapper PR, #482 (Gradle 9.9.1 →
+9.9.2, merged 2026-11-20), passed `apk-size-check` in 10m27s with the job unchanged (no
+`./gradlew --stop` added). So the two-daemons/out-of-memory guess is not confirmed, and #466's
+cancellations look like runner flakiness rather than something the wrapper bump causes. Reopen
+with the run id if a wrapper PR fails this job the same way again.
+
+## 53. Broader excessive-requests audit: possible filter-driven double list-fetch, no search debounce anywhere
+
+**What:** raised by gregory (2026-09-07) right after commit `0c34a570` fixed Kanban firing
+`filters_data` twice on load (resolving #49/#50) — the underlying problem (the app making more
+Taiga API calls than it needs to) is probably not unique to Kanban. This entry is a lead list from
+a quick grep-based survey, not a diagnosis — nothing here should be fixed without first confirming
+it with real network traffic (see "How to confirm" below).
+
+**Lead 1 — filter-load may double-fetch the paginated list on `IssuesViewModel`/
+`EpicsViewModel`/`ScrumBacklogViewModel`, but only when the user already has saved filters:**
+- `feature/issues/ui/.../list/IssuesViewModel.kt:53-69`,
+  `feature/epics/ui/.../list/EpicsViewModel.kt:55-75`,
+  `feature/scrum/ui/.../backlog/ScrumBacklogViewModel.kt:53-71` — each exposes its paginated list as
+  `combine(session.xFilters, searchQuery).flatMapLatest { ... xRepository.getXPaging(...) }`, and
+  each `init` also calls `loadFiltersData()`, whose `onSuccess` calls
+  `session.changeXFilters(_state.value.activeFilters.updateData(result))` — writing to the exact
+  `StateFlow` the paging `combine` watches.
+- Traced `FiltersStorageImpl` (`core/storage/.../FiltersStorageImpl.kt`): `xFilters` is
+  `dataStore.data.map { ... }.stateIn(scope, Eagerly, FiltersData())`, and `FiltersData.updateData`
+  (`feature/filters/domain/.../FiltersData.kt`) maps over `this` (the *current* `activeFilters`),
+  so on a **fresh session with no filters selected**, `activeFilters` is the all-empty default and
+  `updateData` produces another structurally-equal all-empty `FiltersData` — StateFlow's built-in
+  conflation (drops consecutive `equals()`-equal values) means this write likely does **not**
+  re-emit, so no second list fetch happens in the common cold-start case. But once a user has
+  previously selected any filter (assignee, status, tag…), `activeFilters` is non-empty at init,
+  and `updateData` refreshes each selected item's `name`/`color`/`count` from the freshly-fetched
+  server data — genuinely changing the value in the common case (counts drift as project data
+  changes) — which *would* re-trigger `combine` → `flatMapLatest` → a second call to the paginated
+  list endpoint. **Not yet confirmed** — this is inference from reading the conflation contract, not
+  an observed trace.
+- A background survey agent checked whether `loadFiltersData()` itself is called more than once per
+  screen (it isn't, in Issues/Epics/Scrum — each calls it exactly once) and whether
+  `DashboardViewModel.loadAll()`'s 4 parallel `init` launches overlap endpoints (they don't — each
+  hits a distinct use case). Neither of those is a lead; the StateFlow-driven re-fetch above is the
+  one worth tracing.
+
+**Lead 2 — no debounce anywhere in the codebase** (`grep -rn debounce --include=*.kt` — zero hits).
+`IssuesViewModel`, `EpicsViewModel`, `ScrumBacklogViewModel`, and
+`feature/projectselector/ui/.../ProjectSelectorViewModel.kt:45` all wire `searchQuery` straight into
+a `combine(...).flatMapLatest` that drives paging — every keystroke starts a new request and
+`flatMapLatest` cancels whatever was still in flight, so a fast typist likely initiates one HTTP
+request per keystroke (mostly aborted, not completed) rather than one per pause. Adding
+`.debounce(300)` (or similar) before these `flatMapLatest` calls is the standard fix, once this is
+confirmed worth doing.
+
+**Resource for verifying any of this: the local `taiga-mcp` server**
+(`/home/gregory/proj/grappim/taiga-mcp/`, gregory's own MCP server — `mcp__taiga-mcp__taiga_request`
+tool) talks to the same local Taiga instance the app is configured against
+(`http://localhost:9000/` per this session's memory). It's a fast way to independently issue the
+same raw requests a screen *should* need and compare against what the app's Ktor client actually
+sends, without setting up a full proxy — useful as a sanity check once real request logs are
+captured, not a replacement for them.
+
+**How to actually confirm any of this (not done here):** capture real per-screen request counts —
+either enable Ktor call logging into the desktop `FileLogger` output (`core/logger`, see CLAUDE.md's
+Logging section) or run a local proxy — for Issues, Epics, and Scrum Backlog cold loads (with and
+without a previously-saved filter selection), and for typing in each screen's search box. Confirm an
+actual duplicate before changing any production code.
+
+**Trigger:** pick up as a standalone investigation (`investigate-issue` skill) once gregory wants to
+prioritize it.
+
+**Fix (2026-11-22):** confirmed on the emulator with real request counts, and it turned up a worse
+bug: a saved filter could be **erased** after process death (1 restore in 5), because
+`FiltersStorageImpl`'s `StateFlow`s started from a placeholder `FiltersData()` and the ViewModels
+merged the server's filter data into that placeholder and wrote it back. Lead 1 was real but
+narrower than described here: the list reloads only when a selected item's count has changed
+since it was saved. The placeholder also caused an unfiltered first fetch after every restore.
+Lead 2 was confirmed on all four search screens. Fixed in three commits: filter flows without a
+placeholder plus `FiltersStorage.refresh*Filters()` doing the merge inside `dataStore.edit {}`;
+the paging `combine` keyed on `FiltersData.selectsSameItemsAs` (ids only); and
+`debounceSearchQuery()` (`utils/ui/.../SearchQuery.kt`, 300 ms, empty query immediate) on
+Issues, Epics, Backlog and Project Selector. Re-verified on the emulator: a restore makes one
+filtered list request and keeps the filter (6/6), and typing "issue" makes one request. Full
+writeup: [docs/issues/2026-11-22-excessive-list-requests-and-filter-wipe.md](../issues/2026-11-22-excessive-list-requests-and-filter-wipe.md).
+
+## 65. `FiltersStorage.kanbanFilters` has no consumer
+
+`FiltersStorage.kanbanFilters`/`changeKanbanFilters` (`core/storage/.../FiltersStorage.kt`) and the
+`filters_kanban` DataStore key in `FiltersStorageImpl` are referenced only by `FiltersStorageImpl`,
+`FakeFiltersStorage` and `FiltersStorageImplTest` (`grep -rn kanbanFilters --include=*.kt`, 2026-11-22).
+Kanban's own filtering doesn't go through it. Noticed while fixing revisit entry 53
+(`docs/issues/2026-11-22-excessive-list-requests-and-filter-wipe.md`), left alone to keep that diff
+on topic.
+
+**Fix, if wanted:** either delete the API, its key and its tests (check that no persisted user data
+under `filters_kanban` needs migrating; `resetFilters()` clears it anyway), or wire Kanban's filter
+selection through it if Kanban should remember filters like Issues/Epics/Backlog do. That second
+option is a product question for gregory.
+
+**Fix (2026-11-23):** deleted. The API had no consumer from the start: #210 (2026-02-07) added it
+to the old `Session.kt` alongside Kanban's filter UI, but `KanbanViewModel` kept its selection in
+memory per swimlane (`filtersBySwimlane`) and never called it. A single stored `FiltersData` also
+can't hold per-swimlane selections. Removed `kanbanFilters`/`changeKanbanFilters` from
+`FiltersStorage`, the `filters_kanban` key from `FiltersStorageImpl`, the matching
+`FakeFiltersStorage` members and `FiltersStorageImplTest` cases. No migration: nothing ever wrote
+the key, and `resetFilters()` clears the whole DataStore anyway. Kanban's behavior is unchanged.
+
+## 66. A pane's top bar can stay empty after a live window resize into two-pane
+
+**Where:** `PaneTopBarHost` (`composeApp/src/commonMain/kotlin/com/grappim/taigamobile/main/PaneTopBars.kt`).
+It's used by the Issues and user-story entries (`nav/IssueNavGraph.kt`, `nav/UserStoryNavGraph.kt`).
+
+**What:**
+- When a screen moves into a list-detail pane, `PaneTopBarHost` swaps `LocalTopBarConfig` to a
+  fresh per-pane `TopBarController`.
+- Screens write their bar from `LaunchedEffect`s keyed on their own state, not on the controller
+  (e.g. `IssuesScreen.kt:67`). If the switch happens inside one composition, those effects don't
+  re-run and the pane's bar stays empty until the screen's state changes. That would be a window
+  resized without recreating the activity: desktop, or Android free-form/split-screen resize.
+- Rotation on Android recreates the activity, and that path was verified fine on `Pixel_Tablet`
+  (2026-11-24).
+
+**Reproduced (2026-12-01)** by a Compose UI test, not by GUI. It runs a real `NavDisplay` +
+`rememberListDetailSceneStrategy` + `PaneTopBarHost` with a directive held in state, flipped from 1
+to 2 partitions. After the flip, the detail pane's bar was empty and the list pane's bar had its
+title. Nav3 moves the detail entry's content into the new scene without restarting it, so its
+`LaunchedEffect(Unit)` never re-ran. The list entry was composed fresh, so its effect ran. Keying the
+effect on the controller (`LaunchedEffect(controller)`) made both bars show their titles, and
+switching back to single-pane left the shell bar correct. Affected entries are the three with pane
+metadata: Issues list, Issue details and User story details.
+
+**Fix:** have each screen key its top-bar `LaunchedEffect` on
+`LocalTopBarConfig.current` as well. That's a mechanical change per screen that calls
+`topBarController.update`. Reproduce first on desktop by dragging the window across the 840dp
+breakpoint with an issue open.
+
+**Fix (2026-12-01):** keyed the top-bar `LaunchedEffect` on `topBarController` in `IssuesScreen`,
+`IssueDetailsScreen` and `UserStoryDetailsScreen`, so the effect re-runs when `PaneTopBarHost`
+swaps in a pane's controller. Verified on the desktop app under Xvfb: with Issue #3 open, widening
+the window from 600px to 1400px left the detail pane's bar empty on `dev` and filled it (title,
+back, ⋮) with the fix; shrinking back left the shell bar correct. The reproduction test used a
+stand-in screen and was not kept.
+
+## 46. No deep-link readiness plan yet (3 Navigation 3 patterns queued for whenever links are added)
+
+**What:** scouting HedvigInsurance's Navigation 3 codebase
+(`agentic-grappim/investigations/reference-app-scouting.md`, 2026-09-01) surfaced three related
+patterns, none applicable today — checked while writing them up: `core/navigation`'s `Navigator.kt`
+has exactly one back primitive (`goBack()`, no deep-link-aware alternative), and
+`composeApp/.../main/MainAppState.kt`'s `TOP_LEVEL_KEYS` is the only cross-cutting shell-level
+concern that exists today. TaigaMobileNova has no deep-link handling anywhere (not exhaustively
+audited, but none found while checking).
+
+1. **Marker interfaces on `NavKey` for cross-cutting shell concerns** (Hedvig's `TopLevelTabRoot`,
+   `DeepLinkAncestry`, etc., opted into per-key) — reach for this instead of a shell-level
+   `when (key) { ... }` the moment the shell needs to ask "does this screen do X" for more than one
+   X. Deep-link ancestry would be the second such concern, after "is this a top-level key."
+2. **Reserve a deep-link-aware "up" for the top-app-bar back arrow only.** If `Navigator` ever grows
+   a second, "smarter" pop method (to rebuild a synthetic parent stack for a screen reached via deep
+   link), don't wire a plain in-content "done"/"close"/"continue" button to it — only the top bar's
+   back arrow should get it. Mixing the two makes a button's behavior depend on how the screen was
+   reached, and can diverge from predictive/system back.
+3. **Deep-link matcher aggregation + a single pending-deep-link slot for the logged-out case.** Each
+   feature contributes its own URL-matching patterns into one app-wide aggregated matcher (instead of
+   a central registry hardcoding every feature's patterns); a link arriving before auth state has
+   resolved is held as at most one pending target and landed after login, rather than dropped or
+   raced against the login flow.
+
+**Why deferred:** no deep-link feature is planned or in progress; this is a "don't reinvent it badly
+the first time" note, not a bug.
+
+**Trigger:** the moment a deep-link feature is proposed for TaigaMobileNova (push-notification-driven
+navigation, universal/app links, "open this task from a link"), read this entry and the fuller
+per-pattern writeups in `agentic-grappim/investigations/reference-app-scouting.md`'s HedvigInsurance
+section before designing the feature from scratch.
+
+**Dropped (2026-11-23):** gregory dropped this entry. It was a reference note, not a defect, and no
+deep-link feature is planned. The three patterns are still written up in
+`agentic-grappim/investigations/reference-app-scouting.md` (HedvigInsurance section) if deep links
+are ever proposed.
+
+## 45. Tablet nav rail/permanent drawer still has no scroll safety net
+
+**Where:** `NavigationSuiteWidget` in grappim-kit (`grappim-kit/uikit/.../widgets/drawer/NavigationSuiteWidget.kt`), called from `composeApp/.../main/MainScreen.kt:226-233`.
+
+**Re-investigated 2026-11-23** together with tablet step 12 (list-detail):
+[docs/issues/2026-11-23-tablet-nav-rail-and-list-detail.md](../issues/2026-11-23-tablet-nav-rail-and-list-detail.md).
+That doc supersedes the options below. Awaiting gregory's decision.
+
+**What:** investigated 2026-08-26 (`docs/issues/2026-08-26-tablet-nav-rail-logout-clipped.md`) —
+the medium/expanded-width rail/permanent drawer passes every flattened `DrawerItem` into
+`NavigationSuiteScaffold`'s `navigationSuiteItems` with no scrollable wrapper, unlike the phone's
+`TaigaDrawerWidget` which explicitly wraps its item `Column` in `Modifier.verticalScroll(...)`.
+Reproduced on the desktop build: at 1280×900 all items fit, at 1280×750 the last item is clipped to
+a sliver, at 1280×700 it's fully off-screen and unreachable — no scrollbar or overflow affordance.
+
+**What this session did:** removed `Logout` from the drawer/rail entirely (moved to Settings, see
+the issue doc) — gregory's call, made independent of the clipping bug ("I didn't like it in the
+drawer nevertheless"). That happens to reduce the flattened item count by one everywhere, but it
+does **not** fix the underlying scroll gap. `Settings` is now the trailing item and will clip the
+same way on a short enough window/screen height or a project with enough active sections (Wiki +
+Backlog/Sprints groups both expand into multiple flat items).
+
+**Why deferred:** out of scope for the Logout-relocation task; fixing it means either giving up
+`NavigationSuiteScaffold`'s automatic rail/permanent-drawer breakpoint switching for a custom
+scrollable layout, or capping/collapsing the flattened item count some other way — see Options 1–3
+in the issue doc for the tradeoffs already weighed.
+
+**Fix, if wanted:** pick up Option 1, 2, or 3 from `docs/issues/2026-08-26-tablet-nav-rail-logout-clipped.md`'s
+Options section for the item(s) still at risk (Settings, and any project with both optional groups
+active).
+
+**Fix (2026-11-24):**
+- The rail is now Material's expandable `WideNavigationRail` (grappim-kit `0.1.9`).
+- Collapsed it shows 7 primary destinations: project selector, dashboard, epics, issues, kanban,
+  backlog, settings. Expanded it shows all of them and scrolls when the window is short.
+- Compact-height windows (a phone in landscape) keep the modal drawer instead of a navigation bar.
+- Verified on `Pixel_Tablet` and `Pixel_10a`. `DrawerItemsBuilderTest` pins the primary set.
+- Full writeup:
+  [docs/issues/2026-11-23-tablet-nav-rail-and-list-detail.md](../issues/2026-11-23-tablet-nav-rail-and-list-detail.md).
+
+## 67. CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429)
+
+**Seen (2026-12-01):** PR #505's `desktop-package` job failed with `Received status code 429 from
+server: Too Many Requests` fetching
+`org.jetbrains.compose:gradle-plugin-internal-jdk-version-probe:1.12.2` from `repo.maven.apache.org`
+for `:composeApp:checkRuntime`. The `Configuration cache state could not be cached` line above it is
+a side effect of that failed download. A re-run passed. Maven Central now rejects heavy anonymous
+traffic with 429, so every artifact CI downloads instead of restoring from the cache is a chance to
+fail.
+
+**Why the cache doesn't prevent it** (from `.github/actions/android-setup-composite-action/action.yml`,
+the workflows, and `gh api repos/{owner}/{repo}/actions/caches`):
+
+1. **A job's own dependencies never reach the cache.** The `dev`-scoped cache that every PR restores
+   comes from `code_analysis.yml`, the only workflow that also runs on `push` to `dev`. It never runs
+   `packageDeb`/`packageRpm` or `apk-size-check`'s Diffuse build, so what those jobs alone need (such as
+   the jdk-version-probe jar) is missing from it. `build.yml` runs only on `pull_request`, and its jobs
+   get an exact key hit on the restored cache, so they never save ("Cache hit occurred on the primary
+   key …, not saving cache"). The same artifacts are downloaded from Central on every PR.
+2. **One of the two cache keys ignores the version catalog.** The explicit `actions/cache` step keys
+   on `hashFiles('**/*.gradle*', '**/gradle-wrapper.properties')`, without `gradle/libs.versions.toml`
+   or `build-logic/**/*.kt`. `setup-java`'s `cache: 'gradle'` key does include
+   `gradle/*.versions.toml`. Both restore the same directory, so after a bump the stale entry can be
+   restored over the fresh one.
+3. **Two caches cover the same directory.** `actions/setup-java` with `cache: 'gradle'` and the
+   explicit `actions/cache` step both restore and save `~/.gradle/caches`, about 2.3–2.7 GB each.
+   That doubles restore time and storage, and whichever restores last wins.
+4. **Four jobs resolve at once.** Each PR starts `build`, `apk-size-check` (which builds twice: the
+   base and the head), `desktop-package` and `code_analysis` in parallel, each resolving on its own. That
+   is a burst from one runner pool, which is exactly what a rate limiter catches.
+
+**Options (not decided):**
+
+- **A. Switch to `gradle/actions/setup-gradle`** in the composite action, replacing both caches. It
+  caches Gradle User Home in pieces, stores entries per job, and by default writes only from the default
+  branch (`dev`), with PRs read-only. It needs `build.yml` to also run on `push` to `dev` so its jobs
+  save their own entries. This is Gradle's own recommended setup and covers points 1–3.
+- **B. Minimal fix to the current setup:** add `gradle/libs.versions.toml` and `build-logic/**` to
+  the key, drop `cache: 'gradle'` from `setup-java`, and add a `push: dev` trigger to `build.yml`.
+  This covers 2–3 without a new action, but not 1: it's still one cache per key, shared by all jobs,
+  and whichever job saves first wins. setup-gradle's MIT `cache-provider: basic` has the same
+  limitation. An open-source way to cover 1 is to put `${{ github.job }}` in the `actions/cache` key
+  and restore-keys. That stores about 2.4 GB per job, roughly 10 GB across four jobs, GitHub's whole
+  cache limit.
+- **C. Use a mirror first in CI:** an init script (CI only, local builds unchanged) that puts Google's
+  Maven Central mirror (`https://maven-central.storage-download.googleapis.com/maven2/`) ahead of
+  `mavenCentral()`. This takes CI's traffic off Sonatype entirely. Tradeoff: one more host trusted for
+  artifacts, and this repo has no `gradle/verification-metadata.xml` to check what it serves.
+- **D. Retry and back off:** Gradle retries some transient HTTP errors
+  (`org.gradle.internal.repository.max.tentatives`, `…initial.backoff`). Check in Gradle's source
+  whether 429 counts as retryable before relying on it. At most a supplement to A, B or C.
+
+**In progress (2026-12-01):** option A is on PR #506 (`setup-gradle@v6` with its default "enhanced"
+provider, plus `push: dev` on `build.yml` with `apk-size-check` limited to PRs). Close this entry once
+a PR opened after the first `dev` run with it shows no Central downloads.
+
+**Leaning:** A, plus a `push: dev` trigger on `build.yml`. Add C only if 429s continue once the cache
+actually holds everything. Changes under `.github/` need a `Gate-change:` line (CI Guardrails). Lint
+the workflows with `actionlint` before pushing. To verify, open a second PR right after the first
+merges and check each job's log for no Central downloads (`--info` shows `Download https://…`).
+
+**Fix (2026-12-01):** option A shipped in #506 (`gradle/actions/setup-gradle`, `push: dev` on
+`build.yml`). The first `dev` push run after the merge (run 46677218261/46677218238, `bbfca562`)
+saved separate Gradle User Home entries for `build`, `desktop-package` and `code_analysis`
+(`gh api repos/{owner}/{repo}/actions/caches`: about 1.1 GB, 0.7 GB and 2 GB of dependencies plus
+transforms). On #508, the first PR opened after that, every job restored all 9 entries with
+`Entry restored: exact match found`, saved nothing (PRs are read-only), and no job logged a 429.
+`apk-size-check` runs only on PRs, so it has no entry of its own: it restores `code_analysis`'s
+entry through the restore keys. A plain Gradle log doesn't print downloads, so "nothing was fetched
+from Central" is inferred from the exact cache hits, not seen in the logs. If 429s come back, start
+with `apk-size-check` (base and head builds) and option C (a mirror in front of Central, CI only).
+
+## 68. `code_analysis.yml` interpolates `github.head_ref` straight into a shell script
+
+`.github/workflows/code_analysis.yml:83` (the "Debug coverage report" step) runs
+`echo "Current branch: ${{ github.head_ref || github.ref_name }}"`. A PR's branch name is chosen by
+whoever opens it, and `${{ }}` is substituted into the script before bash runs it, so a fork branch
+named with `$(...)` or `"; …` runs as shell in that job. actionlint flags it (2026-12-01, found while
+linting the setup-gradle change in entry 67). Fork PRs get no secrets and a read-only token, which
+limits the damage, but the step is debug output anyway.
+
+**Fix:** pass it through `env:` (`BRANCH: ${{ github.head_ref || github.ref_name }}`, then
+`echo "Current branch: $BRANCH"`), or delete the debug step. Needs a `Gate-change:` line.
+
+**Fix (2026-12-01):** the step now passes the branch, commit and base branch through `env:`
+(`CURRENT_BRANCH`, `CURRENT_COMMIT`, `BASE_BRANCH`) and echoes the shell variables. actionlint no
+longer reports the injection.
+
+## 69. `MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)
+
+`uikit/src/jvmTest/kotlin/com/grappim/taigamobile/uikit/widgets/text/MarkdownTextWidgetRenderTest.kt:21`
+calls `onNodeWithText("line one\nline two").assertExists()` straight after `setContent`, with no
+wait. `MarkdownTextWidget` parses asynchronously, so the node may not exist yet. It failed `dev`'s
+Code Analysis push run after #505 merged (run 46660724139, 2026-12-01: `Failed: assertExists`,
+`100 tests completed, 1 failed`). This is the same pattern archived entries 61 and 63 fixed in other
+tests.
+
+**Fix:** `waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("line one\nline two").fetchSemanticsNodes().isNotEmpty() }`
+before the assertion, as `ExpandableMarkdownTextTest` does. Grep the other Markdown render tests for
+an assertion with no wait before it.
+
+**Fix (2026-12-01):** the test now waits up to 5 s for the rendered text before asserting. The grep
+found one more no-wait case: `ExpandableMarkdownTextTest.shortTextNeverShowsExpandButton` asserted
+`Show more`/`Show less` don't exist straight after `setContent`. That can't flake, but it passed
+before anything rendered, so it proved nothing. It now waits for the text first. The other Markdown
+render tests already wait.
