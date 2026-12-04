@@ -180,10 +180,7 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
 
 - **Adaptive (Tier 3) checks need a foldable AVD and seeded lists.** The local instance's stock
   data (2 issues, 1 epic) can't scroll; post extra issues/epics/user stories through the API
-  first. On the Pixel 9 Pro Fold AVD: `screencap` needs `-d <id>` (two displays,
-  `dumpsys SurfaceFlinger --display-id`); `adb emu fold` lands on a "Swipe up to continue" lock
-  screen, so swipe up before checking the app; folded is compact width (drawer), unfolded is
-  rail. Split-screen on the tablet: Meta+Ctrl+Left (`input keycombination 117 113 21`), pick the
-  partner app, then resize with `input draganddrop` on the divider (`input swipe` doesn't move it).
-  Below 480 dp tall the app switches to the drawer. Worked example:
+  first. The shell switches from rail to drawer below 600 dp wide or 480 dp tall, so folded is
+  drawer and unfolded is rail; that switch is where entry state got lost. Foldable and
+  split-screen adb technique is in the `emulator-testing` skill. Worked example:
   `docs/issues/2026-12-04-play-adaptive-tier3-audit.md`.
