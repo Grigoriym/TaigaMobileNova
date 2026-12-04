@@ -9,13 +9,14 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.ExperimentalMaterial3AdaptiveNavigationSuiteApi
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,7 +45,11 @@ import com.grappim.taigamobile.DrawerDestination
 import com.grappim.taigamobile.feature.login.ui.LoginNavDestination
 import com.grappim.taigamobile.strings.RString
 import com.grappim.taigamobile.strings.generated.resources.app_name
+import com.grappim.taigamobile.strings.generated.resources.app_update_downloaded
 import com.grappim.taigamobile.strings.generated.resources.close
+import com.grappim.taigamobile.strings.generated.resources.collapse_navigation
+import com.grappim.taigamobile.strings.generated.resources.expand_navigation
+import com.grappim.taigamobile.strings.generated.resources.restart
 import com.grappim.taigamobile.uikit.state.LocalOfflineState
 import com.grappim.taigamobile.uikit.widgets.banner.OfflineIndicatorBanner
 import kotlinx.coroutines.flow.launchIn
@@ -53,7 +58,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun MainContent(viewModel: MainViewModel) {
+fun MainContent(viewModel: MainViewModel, isUpdateDownloaded: Boolean, onRestartForUpdate: () -> Unit) {
     val topBarController = remember { TopBarController() }
     val initialNavState by viewModel.initialNavState.collectAsStateWithLifecycle()
     val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
@@ -69,7 +74,9 @@ fun MainContent(viewModel: MainViewModel) {
             topBarConfig = topBarConfig,
             initialNavState = initialNavState,
             isOffline = isOffline,
-            connectedServer = connectedServer
+            connectedServer = connectedServer,
+            isUpdateDownloaded = isUpdateDownloaded,
+            onRestartForUpdate = onRestartForUpdate
         )
     }
 }
@@ -81,7 +88,9 @@ private fun MainScreenContent(
     topBarConfig: TopBarConfig,
     initialNavState: InitialNavState,
     isOffline: Boolean,
-    connectedServer: String
+    connectedServer: String,
+    isUpdateDownloaded: Boolean,
+    onRestartForUpdate: () -> Unit
 ) {
     val appState = rememberMainAppState()
 
@@ -90,6 +99,24 @@ private fun MainScreenContent(
     val drawerItems by viewModel.drawerItems.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // Its own host, so the restart prompt stays up until acted on without queueing every other
+    // snackbar behind it.
+    val updateSnackbarHostState = remember { SnackbarHostState() }
+    val updateDownloadedMessage = stringResource(RString.app_update_downloaded)
+    val restartLabel = stringResource(RString.restart)
+    LaunchedEffect(isUpdateDownloaded) {
+        if (isUpdateDownloaded) {
+            val result = updateSnackbarHostState.showSnackbar(
+                message = updateDownloadedMessage,
+                actionLabel = restartLabel,
+                duration = SnackbarDuration.Indefinite
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                onRestartForUpdate()
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.logoutEvent.onEach {
@@ -111,13 +138,22 @@ private fun MainScreenContent(
         appState.navigateToTopLevelDestination(item)
     }
 
+    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+    // A rail needs both width and height: a compact-height window (a phone in landscape) keeps the
+    // modal drawer, since the project can have more destinations than a navigation bar holds.
+    val useModalDrawer =
+        !windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) ||
+            !windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+
+    val paneTopBars = remember { PaneTopBars() }
+
     val mainContent: @Composable () -> Unit = {
         Scaffold(
             modifier = Modifier.imePadding(),
             topBar = {
                 TopBar(
-                    isVisible = appState.isTopBarVisible,
-                    topBarConfig = topBarConfig,
+                    isVisible = appState.isTopBarVisible && paneTopBars.activeCount == 0,
+                    topBarConfig = if (useModalDrawer) topBarConfig else topBarConfig.withoutMenuIcon(),
                     drawerState = drawerState,
                     defaultGoBack = { appState.navigator.goBack() },
                     backContentDescription = "Back",
@@ -125,16 +161,9 @@ private fun MainScreenContent(
                 )
             },
             snackbarHost = {
-                SnackbarHost(
-                    modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
-                    hostState = snackbarHostState
-                ) {
-                    Snackbar(
-                        snackbarData = it,
-                        shape = MaterialTheme.shapes.small,
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = contentColorFor(MaterialTheme.colorScheme.surface)
-                    )
+                Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    SnackbarHost(hostState = snackbarHostState) { AppSnackbar(it) }
+                    SnackbarHost(hostState = updateSnackbarHostState) { AppSnackbar(it) }
                 }
             },
             content = { paddingValues ->
@@ -144,6 +173,7 @@ private fun MainScreenContent(
 
                     MainNavHost(
                         initialNavState = initialNavState,
+                        paneTopBars = paneTopBars,
                         navigator = appState.navigator,
                         navigationState = appState.navigator.state,
                         showSnackbar = { text ->
@@ -164,11 +194,7 @@ private fun MainScreenContent(
         )
     }
 
-    val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
-    val isCompactWidth = !windowAdaptiveInfo.windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-
-    if (isCompactWidth) {
+    if (useModalDrawer) {
         DrawerWidget(
             drawerItems = drawerItems,
             currentTopLevelDestination = appState.currentTopLevelDestination,
@@ -209,7 +235,9 @@ private fun MainScreenContent(
             drawerItems = drawerItems,
             currentTopLevelDestination = appState.currentTopLevelDestination,
             onDrawerItemClick = onDrawerItemClick,
-            layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(windowAdaptiveInfo)
+            layoutType = NavigationSuiteType.WideNavigationRailCollapsed,
+            expandRailContentDescription = NativeText.Resource(RString.expand_navigation),
+            collapseRailContentDescription = NativeText.Resource(RString.collapse_navigation)
         ) {
             mainContent()
         }
@@ -230,4 +258,15 @@ private fun HideKeyboardOnNavigationChangeEffect(navigationState: NavigationStat
     LaunchedEffect(navigationState.currentKey) {
         keyboardController?.hide()
     }
+}
+
+@Composable
+private fun AppSnackbar(snackbarData: SnackbarData) {
+    Snackbar(
+        snackbarData = snackbarData,
+        shape = MaterialTheme.shapes.small,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = contentColorFor(MaterialTheme.colorScheme.surface),
+        actionColor = MaterialTheme.colorScheme.primary
+    )
 }
