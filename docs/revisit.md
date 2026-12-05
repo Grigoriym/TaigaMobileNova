@@ -226,7 +226,7 @@ multi-instance, etc.). Entry 71 (Settings two-pane) is Tier 2 territory, not a T
    [Tier 2](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2).
 2. Audit the app against Tier 3 on a tablet and a foldable AVD: rotation, fold/unfold, resize and
    multi-window on each main screen, checking scroll position and typed text survive. **Done
-   2026-12-04:** [docs/issues/2026-12-04-play-adaptive-tier3-audit.md](issues/2026-12-04-play-adaptive-tier3-audit.md).
+   2026-12-04:** [docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md](play-adaptive-quality/IMPLEMENTATION_PLAN.md) (steps in its `CHECKLIST.md`).
    Layout passes (no letterboxing); state retention fails, mainly because `MainScreen.kt` rebuilds
    the nav host when the shell switches between rail and drawer. The fix plan there has 6 parts
    and is waiting for gregory's review.
