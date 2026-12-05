@@ -141,3 +141,5 @@ deleted — see `finalize`.
 - 2026-12-05: `StateRestorationTester.emulateSaveAndRestore()` threw `NotImplementedError` on desktop (skiko's `platformEncodeDecode`); a kit test drove a `SaveableStateRegistry` by hand instead.
 - 2026-12-05: `compose.dependencies.uiTest` inside `kotlin { sourceSets { … } }` failed with "receiver type mismatch"; hoisting it to a top-level `val` in the build script (this repo's own pattern) worked.
 - 2026-12-05: the step 1 fix was first tried with `movableContentOf` on the audit's word and only failed on the emulator; the audit had not checked whether a fold recreates the activity (it does).
+- 2026-12-05: an emulator started with `nohup … &` inside a Bash call died when the call returned, and `Taiga_Tablet` with the default host GPU segfaulted (exit 139) right after boot; running it with `run_in_background` and `-gpu swiftshader_indirect` worked.
+- 2026-12-05: `gradlew :composeApp:dependencies --configuration androidReleaseRuntimeClasspath -q` printed nothing; `:androidApp:dependencies --configuration fdroidDebugRuntimeClasspath` resolved the Nav3 versions.
