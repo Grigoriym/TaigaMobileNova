@@ -626,6 +626,12 @@ baseline, fixed as part of adding the extension). `PagingData.from(list)` needs 
 `Pager`/`RemoteMediator` — it is a static, already-loaded page, which is all a "does this Screen shape
 render inside `runComposeUiTest`" test needs (see task 14, `docs/testing/improvement-plan.md`).
 
+**`StateRestorationTester` doesn't work in `jvmTest`**: `emulateSaveAndRestore()` throws
+`NotImplementedError` (skiko's `platformEncodeDecode`). To test save/restore, provide your own
+`SaveableStateRegistry` through `LocalSaveableStateRegistry`, call `performSave()`, dispose the
+content behind a `mutableStateOf` flag, then show it again with a registry built from the saved map.
+Worked example: grappim-kit's `AdaptiveNavigationWidgetTest` (`uikit/src/jvmTest/`).
+
 **`MarkdownTextWidget` renders asynchronously inside `runComposeUiTest`.** Its renderer parses after
 the first composition, so asserting rendered Markdown text straight after it appears (e.g. after
 toggling an editor's Preview) can find an empty, 0px node. Wait first:

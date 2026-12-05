@@ -277,6 +277,13 @@ now just calls `navigator.resetTo(LoginNavDestination)` directly, relying on the
 process never had the stale instance to begin with; verification needs two logins inside one
 continuous process.
 
+**Never pick the shell's navigation chrome in an `if` around the nav host.** Fold/unfold and
+split-screen resizes recreate the activity, and `rememberSaveable` state is restored by composition
+position, so a nav host called from two branches loses every screen's scroll and typed text.
+`MainScreen.kt` uses grappim-kit's `AdaptiveNavigationWidget` (one call, `ModalDrawer`/`Rail`/`None`)
+for this; `movableContentOf` does not survive a recreation. Background:
+`docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`, gap 1.
+
 **Two-pane list-detail (Issues) uses `ListDetailSceneStrategy` (`MainNavHost.kt`) with
 `listPane()`/`detailPane()` entry metadata. Every entry that can appear in a pane must wrap its
 content in `PaneTopBarHost` (`main/PaneTopBars.kt`).** Inside a multi-pane scene the shell's single
