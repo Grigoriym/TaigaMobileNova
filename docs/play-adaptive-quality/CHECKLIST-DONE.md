@@ -1,0 +1,24 @@
+# Google Play adaptive quality (Tier 3) — done steps
+
+## Step 1 — keep `MainNavHost` at one composition position (gap 1, size S)
+
+`MainScreen.kt` calls `mainContent` from three branches (drawer, rail, bare), so crossing the
+rail ↔ drawer breakpoint rebuilds the nav host and loses every screen's saved UI state. Make
+it one position: `remember { movableContentOf { … } }`, or restructure so the chrome changes
+around a single unconditional call. Check the drawer's `NavigationBackHandler` ordering comment
+still holds.
+
+- [x] Fix
+- [x] Verify: foldable — scroll Issues, fold, unfold, position kept at each step; comment draft
+  kept through fold/unfold. Tablet split-screen — shrink below 480dp tall and back, Kanban scroll
+  and a comment draft kept. Desktop — drag the window across 600dp wide. A jvmTest around a
+  `rememberSaveable` value across a window-size-class change, if the desktop Compose test API
+  allows resizing (check first).
+
+Note: `movableContentOf` (the plan's suggestion) did not work: a fold recreates the activity, and
+state is restored by composition position. The fix needed a new grappim-kit widget,
+`AdaptiveNavigationWidget` (kit 0.1.10), which keeps the content at one position for drawer, rail
+and none. Verified on the foldable (epic comment draft and Epics scroll survive fold and unfold) and
+on desktop (resize across 600dp); tablet split-screen not re-run. Not fixed: Issues scroll on fold
+and Epics scroll on fold right after launch, both moved into step 2. The jvmTest lives in the kit
+(`AdaptiveNavigationWidgetTest`). Next: step 2.

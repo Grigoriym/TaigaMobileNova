@@ -1,30 +1,16 @@
 # Google Play adaptive quality (Tier 3) — checklist
 
-**Progress:** 0 / 6 · **Current step:** 1
+**Progress:** 1 / 6 · **Current step:** 2
 
 Plan, findings and rationale: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) (the 2026-12-04
 audit for `docs/revisit.md` entry 72). Finished steps move to `CHECKLIST-DONE.md`. One PR into
 `dev` per step. Deadline: Play blocks updates for apps failing Tier 3 from April 2027.
 
-## Step 1 — keep `MainNavHost` at one composition position (gap 1, size S)
-
-`MainScreen.kt` calls `mainContent` from three branches (drawer, rail, bare), so crossing the
-rail ↔ drawer breakpoint rebuilds the nav host and loses every screen's saved UI state. Make
-it one position: `remember { movableContentOf { … } }`, or restructure so the chrome changes
-around a single unconditional call. Check the drawer's `NavigationBackHandler` ordering comment
-still holds.
-
-- [ ] Fix
-- [ ] Verify: foldable — scroll Issues, fold, unfold, position kept at each step; comment draft
-  kept through fold/unfold. Tablet split-screen — shrink below 480dp tall and back, Kanban scroll
-  and a comment draft kept. Desktop — drag the window across 600dp wide. A jvmTest around a
-  `rememberSaveable` value across a window-size-class change, if the desktop Compose test API
-  allows resizing (check first).
-
 ## Step 2 — tablet rotation losses not explained by gap 1 (gap 2, size S–M)
 
-Depends on step 1. Re-run the gap 2 table; if anything is still lost, find which candidate in
-the plan it is and fix that.
+Depends on step 1. Re-run the gap 2 table, plus two losses step 1 left: Issues scroll on fold
+(list-detail scene going from two panes to one) and Epics scroll on fold right after launch (paged
+list not loaded yet). Find which candidate in the plan each is and fix that.
 
 - [ ] Verify: every row of the gap 2 table kept.
 

@@ -80,11 +80,14 @@ states. Out of scope here; one Tier 2 observation is in "Side notes".
 `useModalDrawer` from the window size class (width < 600dp or height < 480dp). The nav host
 lives in the `mainContent` lambda (`:150`), which is called from three different branches:
 inside `DrawerWidget` (`:208`), inside `NavigationSuiteWidget` (`:242`), and bare (`:245`).
-Compose keys remembered state by its position in the composition, so when the window crosses a
-breakpoint, `MainNavHost` lands at a different position. Everything below it starts from
-nothing: Nav3's `SaveableStateHolder`, every entry's `rememberSaveable` state, every
-`LazyListState`/`ScrollState`. ViewModels survive, because they are scoped to the nav entry,
-not to the composition position. That's why VM-held text is fine.
+On Android, crossing the breakpoint (fold, split-screen resize) recreates the activity. Saved
+state (`rememberSaveable`) is filed under the composable's position in the composition and looked
+up by position on restore. It was saved with `MainNavHost` in one branch and is looked up with it
+in another, so nothing is found and everything below it starts from nothing: Nav3's
+`SaveableStateHolder`, every entry's `rememberSaveable` state, every `LazyListState`/`ScrollState`.
+ViewModels survive, because they are scoped to the nav entry, not to the composition position.
+That's why VM-held text is fine. On desktop a live window resize doesn't recreate anything, but the
+content still moves between branches and loses its state the same way.
 
 It's worse than a reset. The saved-state registry keeps restored values that nobody read, and
 saves them again. So the branch you left keeps its *old* state, and coming back to it
@@ -104,11 +107,30 @@ unfolded is not), split-screen and desktop-windowing resizes across a breakpoint
 desktop JVM app's live window resize does too (not tested). A phone never crosses it: portrait and landscape both use the
 drawer.
 
-**Fix (step 1, size S):** keep `MainNavHost` at one position. Either wrap `mainContent` in
-`remember { movableContentOf { … } }` so Compose moves it, state and all, between the branches.
-Or restructure the three branches so the shell chrome changes around a single, unconditional
-`mainContent()` call. `movableContentOf` is the smaller diff. Check after the fix that the
-drawer's `NavigationBackHandler` ordering comment at `:212` still holds.
+**Fix (step 1, done 2026-12-05):** `grappim-kit-uikit` 0.1.10's `AdaptiveNavigationWidget`
+always composes the modal drawer and the rail scaffold, toggling which one shows, so the content
+has one position in every mode. `MainScreen.kt` calls it once with `ModalDrawer`/`Rail`/`None`.
+The drawer's `NavigationBackHandler` stays inside the content lambda after `mainContent()`, so it is
+still composed last. `AdaptiveNavigationWidgetTest` in the kit covers it on JVM.
+
+What step 1 taught:
+
+- **`movableContentOf` does not fix this on Android** (tried first, checked on the foldable: Issues
+  scroll still reset on fold). It moves state within one live composition; a recreation starts a
+  new composition and restores by position. The desktop `StateRestorationTester` couldn't show
+  this either: its save step throws `NotImplementedError` on skiko, so the kit test drives a
+  `SaveableStateRegistry` by hand.
+- **The fix had to live in the kit**: its two widgets wrap the content in different structures and
+  the rail is private, so the app had no way to give the content one position.
+- **Issues still loses its scroll on fold**, while Epics and an epic comment draft now survive fold
+  and unfold. Issues is the one main list in a list-detail scene, which goes from two panes to one
+  on fold, so this is gap 2's candidate 2 showing up on the foldable as well. Moved to step 2.
+- **Epics scroll survives fold only once the list has loaded.** Scrolled right after the app
+  opened, it was lost on fold; scrolled again, it survived fold and unfold. Likely the paged list
+  is empty for the first frame after recreation and the restored index is clamped to 0 (the
+  audit's gap 2 Epics-on-rotation loss may be the same thing). Step 2.
+- Desktop: Epics at 600 → 500 → 600 dp wide (rail → drawer → rail) kept its position. Tablet
+  split-screen was not re-run: it recreates the activity like a fold does.
 
 ### Gap 2: some state is still lost on tablet rotation, which never changes the shell branch
 
@@ -136,7 +158,8 @@ confirmed. Candidates, to rule out in order:
    restore before the old one saves. That explains Issues (a list-detail entry), but not Epics
    or Epic details, which have no pane metadata.
 
-**Fix (step 2, size S–M):** re-run this table after step 1 lands. If anything is still lost,
+**Fix (step 2, size S–M):** re-run this table after step 1 lands, plus Issues scroll through a
+fold (still lost after step 1, see above). If anything is still lost,
 log the `useModalDrawer` value and the scene key per frame across a rotation to find which
 candidate it is, then fix that.
 

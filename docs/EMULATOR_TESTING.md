@@ -181,6 +181,6 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
 - **Adaptive (Tier 3) checks need a foldable AVD and seeded lists.** The local instance's stock
   data (2 issues, 1 epic) can't scroll; post extra issues/epics/user stories through the API
   first. The shell switches from rail to drawer below 600 dp wide or 480 dp tall, so folded is
-  drawer and unfolded is rail; that switch is where entry state got lost. Foldable and
+  drawer and unfolded is rail; before kit 0.1.10's `AdaptiveNavigationWidget` that switch lost all entry state. Foldable and
   split-screen adb technique is in the `emulator-testing` skill. Worked example:
   `docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`.

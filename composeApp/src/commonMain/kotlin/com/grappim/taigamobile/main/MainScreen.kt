@@ -15,8 +15,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.navigationsuite.ExperimentalMaterial3AdaptiveNavigationSuiteApi
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,8 +33,8 @@ import com.grappim.kit.logger.logcat
 import com.grappim.kit.navigation.NavigationState
 import com.grappim.kit.uikit.NativeText
 import com.grappim.kit.uikit.asStringBlocking
-import com.grappim.kit.uikit.widgets.drawer.DrawerWidget
-import com.grappim.kit.uikit.widgets.drawer.NavigationSuiteWidget
+import com.grappim.kit.uikit.widgets.drawer.AdaptiveNavigationType
+import com.grappim.kit.uikit.widgets.drawer.AdaptiveNavigationWidget
 import com.grappim.kit.uikit.widgets.topbar.LocalTopBarConfig
 import com.grappim.kit.uikit.widgets.topbar.TopBar
 import com.grappim.kit.uikit.widgets.topbar.TopBarConfig
@@ -81,7 +79,6 @@ fun MainContent(viewModel: MainViewModel, isUpdateDownloaded: Boolean, onRestart
     }
 }
 
-@OptIn(ExperimentalMaterial3AdaptiveNavigationSuiteApi::class)
 @Composable
 private fun MainScreenContent(
     viewModel: MainViewModel,
@@ -194,55 +191,45 @@ private fun MainScreenContent(
         )
     }
 
-    if (useModalDrawer) {
-        DrawerWidget(
-            drawerItems = drawerItems,
-            currentTopLevelDestination = appState.currentTopLevelDestination,
-            drawerState = drawerState,
-            onDrawerItemClick = onDrawerItemClick,
-            headerTitle = NativeText.Resource(RString.app_name),
-            gesturesEnabled = appState.areDrawerGesturesEnabled &&
-                initialNavState.isReady &&
-                initialNavState.isProjectSelected
-        ) {
-            mainContent()
-
-            /**
-             * It is required to place it below MainNavHost because as per documentation
-             * "If multiple BackHandler are present in the composition,
-             * the one that is composed last among all enabled handlers will be invoked."
-             * And with that this one will be called, otherwise on clicking back
-             * we will go back in navigation but drawer will stay opened
-             *
-             * The second condition drawerState.isAnimationRunning is needed to fix an issue
-             * when the drawer is visibly fully opened but is not opened actually
-             *
-             * Only needed for the modal drawer above: a rail/permanent drawer has no open/close
-             * animation state for back to intercept.
-             */
-            NavigationBackHandler(
-                state = rememberNavigationEventState(NavigationEventInfo.None),
-                isBackEnabled = drawerState.isOpen || drawerState.isAnimationRunning,
-                onBackCompleted = {
-                    scope.launch {
-                        drawerState.close()
-                    }
-                }
-            )
-        }
-    } else if (initialNavState.isReady && initialNavState.isProjectSelected) {
-        NavigationSuiteWidget(
-            drawerItems = drawerItems,
-            currentTopLevelDestination = appState.currentTopLevelDestination,
-            onDrawerItemClick = onDrawerItemClick,
-            layoutType = NavigationSuiteType.WideNavigationRailCollapsed,
-            expandRailContentDescription = NativeText.Resource(RString.expand_navigation),
-            collapseRailContentDescription = NativeText.Resource(RString.collapse_navigation)
-        ) {
-            mainContent()
-        }
-    } else {
+    val isProjectReady = initialNavState.isReady && initialNavState.isProjectSelected
+    AdaptiveNavigationWidget(
+        navigationType = when {
+            useModalDrawer -> AdaptiveNavigationType.ModalDrawer
+            isProjectReady -> AdaptiveNavigationType.Rail
+            else -> AdaptiveNavigationType.None
+        },
+        drawerItems = drawerItems,
+        currentTopLevelDestination = appState.currentTopLevelDestination,
+        onDrawerItemClick = onDrawerItemClick,
+        drawerState = drawerState,
+        drawerHeaderTitle = NativeText.Resource(RString.app_name),
+        expandRailContentDescription = NativeText.Resource(RString.expand_navigation),
+        collapseRailContentDescription = NativeText.Resource(RString.collapse_navigation),
+        drawerGesturesEnabled = appState.areDrawerGesturesEnabled && isProjectReady
+    ) {
         mainContent()
+
+        /**
+         * It is required to place it below MainNavHost because as per documentation
+         * "If multiple BackHandler are present in the composition,
+         * the one that is composed last among all enabled handlers will be invoked."
+         * And with that this one will be called, otherwise on clicking back
+         * we will go back in navigation but drawer will stay opened
+         *
+         * The second condition drawerState.isAnimationRunning is needed to fix an issue
+         * when the drawer is visibly fully opened but is not opened actually
+         *
+         * Only the modal drawer ever opens: with the rail or no navigation, this stays disabled.
+         */
+        NavigationBackHandler(
+            state = rememberNavigationEventState(NavigationEventInfo.None),
+            isBackEnabled = drawerState.isOpen || drawerState.isAnimationRunning,
+            onBackCompleted = {
+                scope.launch {
+                    drawerState.close()
+                }
+            }
+        )
     }
 }
 
