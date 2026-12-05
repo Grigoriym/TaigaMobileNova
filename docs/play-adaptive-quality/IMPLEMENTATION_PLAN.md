@@ -1,7 +1,8 @@
 # Google Play adaptive quality, Tier 3 audit
 
 Investigation for `docs/revisit.md` entry 72. Audited 2026-12-04 at `dev` d20e817f, fdroid debug build.
-**Status: findings and fix plan written; no code changed. Waiting for gregory's review of the plan.**
+Executable steps and progress: [CHECKLIST.md](CHECKLIST.md). This file is the reference: findings,
+causes, and what each step teaches.
 
 ## Summary
 
@@ -32,7 +33,7 @@ read 2026-12-04. Guideline IDs are Google's.
 Google's test note asks for a large-screen device (sw ≥ 600dp) and **both** foldable emulators
 (1:1 and 4:3 inner display) on API 31+. This audit used a tablet and one foldable (Pixel 9 Pro
 Fold, close to 1:1). The 4:3 foldable and desktop windowing (minimize/maximize) are still owed:
-part 6 below.
+step 5 in the checklist.
 
 Tier 2 ([page](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2))
 is optional, for Play badging: adaptive layouts, secondary elements that don't stretch full-width,
@@ -103,7 +104,7 @@ unfolded is not), split-screen and desktop-windowing resizes across a breakpoint
 desktop JVM app's live window resize does too (not tested). A phone never crosses it: portrait and landscape both use the
 drawer.
 
-**Fix (part 1, size S):** keep `MainNavHost` at one position. Either wrap `mainContent` in
+**Fix (step 1, size S):** keep `MainNavHost` at one position. Either wrap `mainContent` in
 `remember { movableContentOf { … } }` so Compose moves it, state and all, between the branches.
 Or restructure the three branches so the shell chrome changes around a single, unconditional
 `mainContent()` call. `movableContentOf` is the smaller diff. Check after the fix that the
@@ -128,14 +129,14 @@ confirmed. Candidates, to rule out in order:
 
 1. A transient first frame after a size-changing recreation, where `currentWindowAdaptiveInfoV2()`
    reports a compact size. That would flip `useModalDrawer` for one frame, which is gap 1 again.
-   Part 1 would then fix this too. Kanban keeping its scroll argues against it.
+   Step 1 would then fix this too. Kanban keeping its scroll argues against it.
 2. The list-detail directive (`MainNavHost.kt:331`) changes between 1280dp (two panes) and 800dp
    (one pane). The `ListDetailSceneStrategy` then builds a different scene, and Nav3 cross-fades
    between them. During the fade the entry is composed in both scenes, and the new one may
    restore before the old one saves. That explains Issues (a list-detail entry), but not Epics
    or Epic details, which have no pane metadata.
 
-**Fix (part 2, size S–M):** re-run this table after part 1 lands. If anything is still lost,
+**Fix (step 2, size S–M):** re-run this table after step 1 lands. If anything is still lost,
 log the `useModalDrawer` value and the scene key per frame across a rotation to find which
 candidate it is, then fix that.
 
@@ -157,7 +158,7 @@ survive, but `EpicColorWidget:62`, `CommentsSectionWidget.kt:98`, `WorkItemEpicI
 recreation. Google's checklist doesn't ask for open dialogs to survive, but a closed dialog
 also discards its typed text.
 
-**Fix (part 3, size S):** `rememberSaveable` with a `Saver` for the form data classes
+**Fix (step 3, size S):** `rememberSaveable` with a `Saver` for the form data classes
 (`Color` needs a custom saver or an `Int`/hex value). Leave visibility flags alone unless gregory
 wants them kept.
 
@@ -170,26 +171,16 @@ state are restored" as an example of state to keep. Whether a reviewer would fai
 this alone is unclear: Google's test steps (`T-Config_State`) only check that the text is
 retained.
 
-**Fix (part 4, size M, optional):** a small helper that saves "this field had focus" with
+**Fix (step 4, size M, optional):** a small helper that saves "this field had focus" with
 `rememberSaveable` and requests focus again after restore. Apply it to the comment bar, create
-task, edit description, and wiki create/edit screens. Decide after parts 1–3: if a full
+task, edit description, and wiki create/edit screens. Decide after steps 1–3: if a full
 manual pass doesn't hit it, skip it.
 
 ## Fix plan
 
-Each part can be tested on its own and is one PR.
-
-| Part | What | Size | Verify |
-|---|---|---|---|
-| 1 | Keep `MainNavHost` at one composition position across rail ↔ drawer (gap 1) | S | Foldable: scroll Issues, fold, unfold, check the position at each step; draft a comment, fold/unfold. Tablet split-screen: shrink below 480dp tall and back, check Kanban scroll and a comment draft. Desktop: drag the window across 600dp wide. A jvmTest that changes the window size class around a `rememberSaveable` value inside an entry, if the desktop Compose test API allows resizing (to check). |
-| 2 | Re-test tablet rotation; find and fix what part 1 didn't cover (gap 2) | S–M | The gap 2 table, all rows kept |
-| 3 | `rememberSaveable` for the dialog forms (gap 3) | S | Type in each dialog, rotate, text kept |
-| 4 | Optional: restore keyboard focus (gap 4) | M | Focused field → rotate → keyboard back up |
-| 5 | Full Tier 3 sign-off pass: add a **4:3 foldable** AVD and desktop windowing (minimize/maximize/restore), run `T-Config_State` and `T-Config_Combinations` on every main screen, plus basic keyboard, mouse and stylus input | M | Record pass/fail per screen in this file |
-| 6 | Capture the 3 foldable screenshots for the Play listing (revisit 72, step 3) | S | Uploaded in Play Console |
-
-Part 1 first: it's the biggest win and the smallest change, and part 2 can't be scoped until it
-lands. Parts 3 and 4 don't depend on it. Part 5 runs after 1–3 (and 4 if done).
+One PR per step; the steps, their sizes and their `Verify:` lines are in [CHECKLIST.md](CHECKLIST.md).
+Step 1 first: it's the biggest win and the smallest change, and step 2 can't be scoped until it
+lands. Steps 3 and 4 don't depend on it. Step 5 runs after 1–3 (and 4 if done).
 
 ## Side notes (not Tier 3 blockers)
 

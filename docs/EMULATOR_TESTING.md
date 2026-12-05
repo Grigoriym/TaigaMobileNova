@@ -183,4 +183,4 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
   first. The shell switches from rail to drawer below 600 dp wide or 480 dp tall, so folded is
   drawer and unfolded is rail; that switch is where entry state got lost. Foldable and
   split-screen adb technique is in the `emulator-testing` skill. Worked example:
-  `docs/issues/2026-12-04-play-adaptive-tier3-audit.md`.
+  `docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`.
