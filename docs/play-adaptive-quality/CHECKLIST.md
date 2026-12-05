@@ -12,6 +12,9 @@ Depends on step 1. Re-run the gap 2 table, plus two losses step 1 left: Issues s
 (list-detail scene going from two panes to one) and Epics scroll on fold right after launch (paged
 list not loaded yet). Find which candidate in the plan each is and fix that.
 
+Cause found 2026-12-05 (plan, gap 2): the kit's unsaved `resetGeneration`. **Waiting on
+grappim-kit 0.1.11**, then bump `grappimKit` and verify.
+
 - [ ] Verify: every row of the gap 2 table kept.
 
 ## Step 3 — `rememberSaveable` for the dialog forms (gap 3, size S)

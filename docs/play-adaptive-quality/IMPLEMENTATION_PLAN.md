@@ -163,6 +163,35 @@ fold (still lost after step 1, see above). If anything is still lost,
 log the `useModalDrawer` value and the scene key per frame across a rotation to find which
 candidate it is, then fix that.
 
+**Cause found (2026-12-05): neither candidate. It's grappim-kit-navigation's unsaved
+`resetGeneration`.** Re-run on `Taiga_Tablet` after step 1: Epics scroll and the epic comment
+draft now survive rotation. Issues scroll still resets, but only on the *first* recreation after
+launch. Logging showed why:
+
+- `Navigator.resetTo()` bumps `NavigationState.resetGeneration`, and the kit's `toEntries()` builds
+  every section's decorators under `key(resetGeneration)`. Startup calls `resetTo(Dashboard)`
+  (`MainNavHost.kt`, `navigateToDashboardAsTopDestination()`), so the counter is 1 while the app runs.
+- The counter is a plain `mutableIntStateOf` in a `remember`ed `NavigationState`, so it is not
+  saved. After any activity recreation (rotation, fold, split-screen resize, and process death) it
+  is 0 again. The `key()` then differs, and so does the composite key hash that both Nav3
+  decorators key their state by: `rememberViewModelStoreProvider()` files its store holder in
+  the activity's `ViewModelStore` under `currentCompositeKeyHashCode`, and the
+  `SaveableStateHolder` is a `rememberSaveable`. Every entry gets a new ViewModel (no
+  `onCleared` for the old one, which leaks until the activity finishes) and empty saved UI state.
+- Later recreations go 0 → 0 and keep everything. That's why it looked screen-specific: the
+  audit's and step 1's later checks came after an earlier recreation had already reset the
+  counter. The step 1 note's "Epics scroll lost on fold right after launch" is the same bug, not
+  a paging-clamp issue.
+- Proof: with the startup `resetTo` temporarily swapped for `navigate()` (counter stays 0), the
+  Issues scroll and its ViewModel survived the first rotation. A `rememberSaveable` probe at the
+  nav host (outside the `key()`) survived the rotation in every run.
+- Not the cause: `ListDetailSceneStrategy(shouldHandleSinglePaneLayout = true)`, which keeps the
+  Issues entry in the same scene type at one and two panes, changed nothing.
+
+Fix: the kit has to save the counter (`rememberSaveable` in `rememberNavigationState`), requested
+from the grappim-kit session as 0.1.11. Here: bump `grappimKit`, then re-run the gap 2 table, fold
+on the foldable, and a process-death check (`am kill` on Issues).
+
 ### Gap 3: dialog text held in plain `remember`
 
 These dialogs keep typed text or a picked value in `remember`, not `rememberSaveable`, so it
