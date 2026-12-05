@@ -10,8 +10,8 @@ From April 2027, Play blocks updates for apps that fail Tier 3. The app passes t
 (no letterboxing, no compatibility mode, fills every window it was given). It fails the
 state-retention half: **UI state such as list scroll position, comment drafts and some dialog
 text is lost, or replaced with an older copy, when the window size changes.** The main cause is
-one structural bug in the app shell (`MainScreen.kt`), and it is small to fix. Some losses on
-plain tablet rotation are not explained yet (gap 2).
+one structural bug in the app shell (`MainScreen.kt`), and it is small to fix. The losses on
+plain tablet rotation (gap 2) turned out to be a grappim-kit navigation bug, fixed in kit 0.1.11.
 
 ## The Tier 3 checklist
 
@@ -125,10 +125,12 @@ What step 1 taught:
 - **Issues still loses its scroll on fold**, while Epics and an epic comment draft now survive fold
   and unfold. Issues is the one main list in a list-detail scene, which goes from two panes to one
   on fold, so this is gap 2's candidate 2 showing up on the foldable as well. Moved to step 2.
+  (Step 2 found otherwise: it was the kit's unsaved `resetGeneration`, see gap 2.)
 - **Epics scroll survives fold only once the list has loaded.** Scrolled right after the app
   opened, it was lost on fold; scrolled again, it survived fold and unfold. Likely the paged list
   is empty for the first frame after recreation and the restored index is clamped to 0 (the
-  audit's gap 2 Epics-on-rotation loss may be the same thing). Step 2.
+  audit's gap 2 Epics-on-rotation loss may be the same thing). Step 2. (Step 2 found otherwise:
+  "right after the app opened" meant "first recreation", the kit's unsaved `resetGeneration`.)
 - Desktop: Epics at 600 → 500 → 600 dp wide (rail → drawer → rail) kept its position. Tablet
   split-screen was not re-run: it recreates the activity like a fold does.
 
@@ -193,8 +195,18 @@ from the grappim-kit session as 0.1.11. The kit session's restore test found a s
 the same release. `key(resetGeneration)` only recreates the decorators. An entry still on screen
 across a `resetTo()` keeps its composition, so its `rememberSaveable` state isn't wiped and stays
 registered with the discarded holder. The next recreation then loses it even with the counter
-saved. 0.1.11 adds an outermost decorator that keys entry content by the generation. Here: bump `grappimKit`, then re-run the gap 2 table, fold
-on the foldable, and a process-death check (`am kill` on Issues).
+saved. 0.1.11 adds an outermost decorator that keys entry content by the generation.
+
+**Fixed (2026-12-05, kit 0.1.11).** Each row checked on the *first* recreation after a fresh
+launch on `Taiga_Tablet`: Issues scroll, Epics scroll, epic comment draft, Kanban horizontal scroll
+and Create issue title + description are all kept. On `Taiga_Fold`, Issues and Epics scroll
+survive fold and unfold right after launch. Process death (`am kill`): the epic comment draft
+comes back, but the Issues scroll returns to the top. That one is the paged list being empty on the
+first frames with a new ViewModel, not saved state, so it's tracked separately as `docs/revisit.md`
+entry 73.
+
+**Lesson for later checks:** test rotation on the first recreation after launch, not only after
+some other recreation. A bug that fires once per process looks screen-specific otherwise.
 
 ### Gap 3: dialog text held in plain `remember`
 

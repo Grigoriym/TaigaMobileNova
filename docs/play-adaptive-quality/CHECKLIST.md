@@ -1,21 +1,10 @@
 # Google Play adaptive quality (Tier 3) — checklist
 
-**Progress:** 1 / 6 · **Current step:** 2
+**Progress:** 2 / 6 · **Current step:** 3
 
 Plan, findings and rationale: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) (the 2026-12-04
 audit for `docs/revisit.md` entry 72). Finished steps move to `CHECKLIST-DONE.md`. One PR into
 `dev` per step. Deadline: Play blocks updates for apps failing Tier 3 from April 2027.
-
-## Step 2 — tablet rotation losses not explained by gap 1 (gap 2, size S–M)
-
-Depends on step 1. Re-run the gap 2 table, plus two losses step 1 left: Issues scroll on fold
-(list-detail scene going from two panes to one) and Epics scroll on fold right after launch (paged
-list not loaded yet). Find which candidate in the plan each is and fix that.
-
-Cause found 2026-12-05 (plan, gap 2): the kit's unsaved `resetGeneration`. **Waiting on
-grappim-kit 0.1.11**, then bump `grappimKit` and verify.
-
-- [ ] Verify: every row of the gap 2 table kept.
 
 ## Step 3 — `rememberSaveable` for the dialog forms (gap 3, size S)
 

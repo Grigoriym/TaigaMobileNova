@@ -267,7 +267,9 @@ library level in `grappim-kit-navigation` 0.1.3: `NavigationState` gained a `res
 counter that `resetTo()` bumps, and `toEntries()` wraps its per-section decoration in
 `key(resetGeneration)`, forcing Compose to discard and recreate every section's decorators (and
 therefore their `ViewModelStore`s) on a reset regardless of whether any individual key's identity
-changed. `navigate()`/`goToTopLevel()`/`goBack()` never touch it — ordinary tab-switch/back state
+changed. The counter must be saved (kit 0.1.11): unsaved, it went back to 0 on the first activity
+recreation after any `resetTo()`, including the startup one, and every entry lost its ViewModel
+and saved UI state (Tier 3 gap 2). `navigate()`/`goToTopLevel()`/`goBack()` never touch it — ordinary tab-switch/back state
 preservation is unaffected, and `goToTopLevel()` was never actually part of this bug (preserving a
 section's state across a switch is intended behavior). This app's own interim workaround —
 wrapping `MainScreen.kt`'s `MainScreenContent` body in an app-level `key(sessionGeneration)`,

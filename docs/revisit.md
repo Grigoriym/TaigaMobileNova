@@ -24,6 +24,7 @@ now that the table below covers everything left.
 | 70 | Kotlin 2.5.0 blocked by the Koin compiler plugin | S | this file |
 | 71 | Should Settings be two-pane on tablets? | M | this file |
 | 72 | Google Play adaptive quality standards (April 2027) | M–L | this file |
+| 73 | Paged lists lose scroll position after process death | S–M | this file |
 
 ---
 
@@ -233,3 +234,24 @@ multi-instance, etc.). Entry 71 (Settings two-pane) is Tier 2 territory, not a T
 3. Capture the foldable screenshots (folded and unfolded) for the Play listing.
 
 **Trigger:** before April 2027. Any Play release after that date is blocked until Tier 3 passes.
+
+---
+
+## 73. Paged lists lose scroll position after process death
+
+Found 2026-12-05 during Tier 3 step 2 (`docs/play-adaptive-quality/`) on `Taiga_Tablet`, kit 0.1.11.
+Scroll Issues to `#32`, Home, `am kill`, relaunch with `am start -n`: Issues comes back, at the top.
+In the same check the epic comment draft (a plain `rememberSaveable`) came back, so saved state is
+restored. The paged list is the difference: `IssuesScreen.kt:175` and `EpicsScreen.kt:175` use a
+`LazyColumn` with the default `rememberLazyListState()` over `collectAsLazyPagingItems()`. After a
+process death the ViewModel is new, so the first frames have 0 items and the restored index is
+clamped to 0 before the first page loads. Rotation and fold keep the old ViewModel, and with it
+the loaded items, so they don't hit this. Likely cause, not yet confirmed by logging.
+
+**Possible fixes:** hold the `LazyListState` until `itemCount > 0` before handing it to the list,
+or cache the paging flow in the ViewModel with `cachedIn` plus a saved initial key. Check the other
+paged lists (Kanban? Backlog? wiki?) for the same shape.
+
+**Trigger:** Tier 3 step 5 (full sign-off pass) if Play's state-retention check covers process
+death; otherwise whenever someone touches the paged list screens.
+
