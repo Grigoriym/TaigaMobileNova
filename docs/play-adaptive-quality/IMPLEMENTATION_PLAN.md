@@ -189,7 +189,11 @@ launch. Logging showed why:
   Issues entry in the same scene type at one and two panes, changed nothing.
 
 Fix: the kit has to save the counter (`rememberSaveable` in `rememberNavigationState`), requested
-from the grappim-kit session as 0.1.11. Here: bump `grappimKit`, then re-run the gap 2 table, fold
+from the grappim-kit session as 0.1.11. The kit session's restore test found a second, related bug, fixed in
+the same release. `key(resetGeneration)` only recreates the decorators. An entry still on screen
+across a `resetTo()` keeps its composition, so its `rememberSaveable` state isn't wiped and stays
+registered with the discarded holder. The next recreation then loses it even with the counter
+saved. 0.1.11 adds an outermost decorator that keys entry content by the generation. Here: bump `grappimKit`, then re-run the gap 2 table, fold
 on the foldable, and a process-death check (`am kill` on Issues).
 
 ### Gap 3: dialog text held in plain `remember`
