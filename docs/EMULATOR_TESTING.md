@@ -178,3 +178,9 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
   `adb shell "run-as com.grappim.taigamobile.fdroid.debug sh -c 'nc -z -w 3 10.0.2.2 9000; echo \$?'"`,
   then tap Retry (2026-11-24).
 
+- **Adaptive (Tier 3) checks need a foldable AVD and seeded lists.** The local instance's stock
+  data (2 issues, 1 epic) can't scroll; post extra issues/epics/user stories through the API
+  first. The shell switches from rail to drawer below 600 dp wide or 480 dp tall, so folded is
+  drawer and unfolded is rail; that switch is where entry state got lost. Foldable and
+  split-screen adb technique is in the `emulator-testing` skill. Worked example:
+  `docs/issues/2026-12-04-play-adaptive-tier3-audit.md`.

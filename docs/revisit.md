@@ -206,7 +206,7 @@ Google Play post, 2026-11-18:
 [Google Play adaptive quality standards](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards).
 Added by gregory, 2026-12-04. Applies to the `gplay` flavor's Play listing; F-Droid is unaffected.
 
-**What Play will require from April 2027** (from the post; the linked tier pages were not read yet):
+**What Play will require from April 2027** (from the post; the tier pages are summarized in the audit doc linked below):
 - **Tier 3, "Adaptive ready" — mandatory.** Fill the available display area with no letterboxing
   or compatibility mode, and preserve state (scroll position, text input, media playback) across
   rotation, fold/unfold and resizing, including multi-window. An app below this "will no longer be
@@ -221,12 +221,15 @@ external keyboard/mouse/trackpad/stylus support) and Tier 1 "Adaptive differenti
 multi-instance, etc.). Entry 71 (Settings two-pane) is Tier 2 territory, not a Tier 3 blocker.
 
 **What to do:**
-1. Read the real checklists:
+1. Read the real checklists (done 2026-12-04, summarized in the audit doc below):
    [Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) and
    [Tier 2](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2).
 2. Audit the app against Tier 3 on a tablet and a foldable AVD: rotation, fold/unfold, resize and
-   multi-window on each main screen, checking scroll position and typed text survive. Not checked
-   yet.
+   multi-window on each main screen, checking scroll position and typed text survive. **Done
+   2026-12-04:** [docs/issues/2026-12-04-play-adaptive-tier3-audit.md](issues/2026-12-04-play-adaptive-tier3-audit.md).
+   Layout passes (no letterboxing); state retention fails, mainly because `MainScreen.kt` rebuilds
+   the nav host when the shell switches between rail and drawer. The fix plan there has 6 parts
+   and is waiting for gregory's review.
 3. Capture the foldable screenshots (folded and unfolded) for the Play listing.
 
 **Trigger:** before April 2027. Any Play release after that date is blocked until Tier 3 passes.
