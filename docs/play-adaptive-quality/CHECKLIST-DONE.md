@@ -22,3 +22,18 @@ and none. Verified on the foldable (epic comment draft and Epics scroll survive 
 on desktop (resize across 600dp); tablet split-screen not re-run. Not fixed: Issues scroll on fold
 and Epics scroll on fold right after launch, both moved into step 2. The jvmTest lives in the kit
 (`AdaptiveNavigationWidgetTest`). Next: step 2.
+
+## Step 2 — tablet rotation losses not explained by gap 1 (gap 2, size S–M)
+
+Depends on step 1. Re-run the gap 2 table, plus two losses step 1 left: Issues scroll on fold
+(list-detail scene going from two panes to one) and Epics scroll on fold right after launch (paged
+list not loaded yet). Find which candidate in the plan each is and fix that.
+
+- [x] Verify: every row of the gap 2 table kept.
+
+Note: neither candidate. The cause was grappim-kit-navigation's unsaved `resetGeneration`, which
+lost every entry's state on the first recreation after launch (plan, gap 2). Fixed in the kit
+(0.1.11, done by the grappim-kit session); the only change here is the `grappimKit` bump. Verified
+on the first recreation after a fresh launch: every gap 2 row on `Taiga_Tablet`, and Issues and
+Epics scroll through fold/unfold on `Taiga_Fold`. Process death keeps the comment draft but resets
+the paged Issues list to the top, a separate issue logged as `docs/revisit.md` entry 73. Next: step 3.
