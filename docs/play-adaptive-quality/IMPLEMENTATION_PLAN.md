@@ -254,6 +254,16 @@ retained.
 task, edit description, and wiki create/edit screens. Decide after steps 1–3: if a full
 manual pass doesn't hit it, skip it.
 
+**Done in step 4 (2026-12-06), gregory's call:** `rememberRestoreFocusModifier()` in `uikit/utils`,
+applied to the comment bar, both create-task fields, the edit-description field (which wiki page
+edit also uses) and both wiki create-page fields. A plain `rememberSaveable` flag isn't enough.
+On a recreation the activity saves `true` after `onStop`, then teardown removes the focused node
+and `onFocusChanged(false)` fires. The Nav3 entry's `SaveableStateHolder` saves again on disposal,
+and that later `false` is the value restored. The helper therefore ignores a focus loss while the
+lifecycle is below `STARTED`. One consequence: a field that had focus when the app went to the
+background gets it back after process death, and so does a field whose keyboard the user had
+dismissed with Back (Compose keeps focus when the IME hides).
+
 ## Fix plan
 
 One PR per step; the steps, their sizes and their `Verify:` lines are in [CHECKLIST.md](CHECKLIST.md).
