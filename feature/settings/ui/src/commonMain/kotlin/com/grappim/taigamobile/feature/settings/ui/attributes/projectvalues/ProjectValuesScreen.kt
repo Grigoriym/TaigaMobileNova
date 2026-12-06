@@ -52,11 +52,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -287,11 +290,25 @@ private fun initialEditState(item: ProjectValueItem?, defaultColor: String): Edi
     daysToDue = item?.daysToDue?.toString() ?: ""
 )
 
+private val EditFormStateSaver = listSaver<EditFormState, Any>(
+    save = { listOf(it.name, it.color.toArgb(), it.isClosed, it.isArchived, it.value, it.daysToDue) },
+    restore = {
+        EditFormState(
+            name = it[0] as String,
+            color = Color(it[1] as Int),
+            isClosed = it[2] as Boolean,
+            isArchived = it[3] as Boolean,
+            value = it[4] as String,
+            daysToDue = it[5] as String
+        )
+    }
+)
+
 @Composable
 private fun EditProjectValueDialog(state: ProjectValuesState) {
     val type = state.type
     val item = state.editingItem
-    var form by remember(item) {
+    var form by rememberSaveable(item, stateSaver = EditFormStateSaver) {
         mutableStateOf(initialEditState(item, state.presetColors.firstOrNull() ?: "#A9AABC"))
     }
 
@@ -538,7 +555,8 @@ private fun DeleteProjectValueDialog(state: ProjectValuesState) {
 
     if (type.deleteRequiresMoveTo) {
         var expanded by remember { mutableStateOf(false) }
-        var selectedMoveTo by remember { mutableStateOf(otherItems.firstOrNull()) }
+        var selectedMoveToId by rememberSaveable { mutableStateOf(otherItems.firstOrNull()?.id) }
+        val selectedMoveTo = otherItems.firstOrNull { it.id == selectedMoveToId }
 
         AlertDialog(
             onDismissRequest = state.onDismissDeleteDialog,
@@ -574,7 +592,7 @@ private fun DeleteProjectValueDialog(state: ProjectValuesState) {
                                     DropdownMenuItem(
                                         text = { Text(item.name) },
                                         onClick = {
-                                            selectedMoveTo = item
+                                            selectedMoveToId = item.id
                                             expanded = false
                                         }
                                     )

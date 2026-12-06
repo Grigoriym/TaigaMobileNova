@@ -37,3 +37,20 @@ lost every entry's state on the first recreation after launch (plan, gap 2). Fix
 on the first recreation after a fresh launch: every gap 2 row on `Taiga_Tablet`, and Issues and
 Epics scroll through fold/unfold on `Taiga_Fold`. Process death keeps the comment draft but resets
 the paged Issues list to the top, a separate issue logged as `docs/revisit.md` entry 73. Next: step 3.
+
+## Step 3 — `rememberSaveable` for the dialog forms (gap 3, size S)
+
+Independent of step 1. `TagEditDialog`, `ProjectValuesScreen` edit + delete dialogs,
+`EpicColorWidget` (file:line list in the plan). `Color` needs a saver or an Int value. Leave
+dialog-visibility flags alone unless gregory says otherwise.
+
+- [x] Verify: type in each dialog, rotate, text kept.
+
+Note: done as described, plus one change outside the list. gregory chose (2026-12-06) to keep the
+epic colour picker open across recreation (`isDialogVisible` saveable too): saving only its colour
+did nothing, because the picker closed. That needed `initialColor` on `HsvColorPicker`, which
+also fixes an older bug: the picker selected white the moment it opened. Verified on
+`Taiga_Tablet`: the tag edit dialog, the Project Values edit form and the delete dialog's "move
+items to" choice, and the epic picker, all kept through a rotation; the `dev` build reset the tag
+dialog and opened the picker on `#FFFFFF`. Next: step 4 is gated, so ask gregory whether to do it;
+otherwise step 5.

@@ -230,6 +230,16 @@ also discards its typed text.
 (`Color` needs a custom saver or an `Int`/hex value). Leave visibility flags alone unless gregory
 wants them kept.
 
+**Fixed (step 3, 2026-12-06).** `Color` is saved as its ARGB int (`ColorSaver` in `utils:ui`;
+`EditFormState` has its own `listSaver`). The "move items to" choice is saved by item id. The epic
+colour picker's visibility flag became saveable as well (gregory's call). Its colour alone was
+useless, since the picker closed. The other visibility flags listed above still close.
+The skydoves `HsvColorPicker` reports a colour on its first layout. Without `initialColor` that
+is the wheel's centre, white, so any picker that reopens after a recreation must pass the saved
+colour back as `initialColor` or the save is overwritten. The tag and Project Values dialogs avoid
+this because their "Custom color" section is collapsed after a recreation (its flag is plain
+`remember`). Don't make that flag saveable without passing `initialColor` too.
+
 ### Gap 4: the soft keyboard closes on every recreation
 
 Create issue with the description field focused: `dumpsys input_method` showed
