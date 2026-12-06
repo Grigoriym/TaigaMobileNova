@@ -1,18 +1,10 @@
 # Google Play adaptive quality (Tier 3) — checklist
 
-**Progress:** 2 / 6 · **Current step:** 3
+**Progress:** 3 / 6 · **Current step:** 4 (gated) or 5
 
 Plan, findings and rationale: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) (the 2026-12-04
 audit for `docs/revisit.md` entry 72). Finished steps move to `CHECKLIST-DONE.md`. One PR into
 `dev` per step. Deadline: Play blocks updates for apps failing Tier 3 from April 2027.
-
-## Step 3 — `rememberSaveable` for the dialog forms (gap 3, size S)
-
-Independent of step 1. `TagEditDialog`, `ProjectValuesScreen` edit + delete dialogs,
-`EpicColorWidget` (file:line list in the plan). `Color` needs a saver or an Int value. Leave
-dialog-visibility flags alone unless gregory says otherwise.
-
-- [ ] Verify: type in each dialog, rotate, text kept.
 
 ## Step 4 — restore keyboard focus after recreation (gap 4, size M, optional)
 

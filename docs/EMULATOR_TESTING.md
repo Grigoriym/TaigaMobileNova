@@ -54,6 +54,9 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
 
 ## App-specific gotchas
 
+- **A drawer/rail section reopens where you left it.** Each top-level section keeps its own
+  sub-stack, so tapping Settings after a check inside Settings → Attributes → Issue Statuses lands back
+  on Issue Statuses, not the Settings list. Dump after each navigation tap before chaining the next.
 - **Settings → Attributes (Tags, Project Values) is shown only to a project admin** (`canSeeAttributes`).
   Log in as the seeded `admin` to reach it; a non-admin's Settings has no Attributes row and no error.
 - **A real Play in-app update can't be triggered on an emulator** (the app isn't installed from
