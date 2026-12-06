@@ -279,6 +279,12 @@ now just calls `navigator.resetTo(LoginNavDestination)` directly, relying on the
 process never had the stale instance to begin with; verification needs two logins inside one
 continuous process.
 
+**A `rememberSaveable` written from a callback that also fires during teardown gets overwritten.**
+The activity saves after `onStop`, but the Nav3 entry's `SaveableStateHolder` saves again when the
+entry is disposed, and that later value is what gets restored. `onFocusChanged(false)` fires in
+that gap. `rememberRestoreFocusModifier()` (`uikit/utils`) ignores updates below `STARTED` for this
+reason. See `docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`, gap 4.
+
 **Never pick the shell's navigation chrome in an `if` around the nav host.** Fold/unfold and
 split-screen resizes recreate the activity, and `rememberSaveable` state is restored by composition
 position, so a nav host called from two branches loses every screen's scroll and typed text.

@@ -40,6 +40,7 @@ import com.grappim.taigamobile.uikit.theme.TaigaMobilePreviewTheme
 import com.grappim.taigamobile.uikit.theme.mainHorizontalScreenPadding
 import com.grappim.taigamobile.uikit.utils.PreviewTaigaDarkLight
 import com.grappim.taigamobile.uikit.utils.RDrawable
+import com.grappim.taigamobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.taigamobile.uikit.widgets.editor.HintTextField
 import com.grappim.taigamobile.uikit.widgets.editor.MarkdownToolbar
 import com.grappim.taigamobile.uikit.widgets.editor.MentionSuggestionsRow
@@ -110,6 +111,7 @@ fun CreateCommentBar(
                             HintTextField(
                                 modifier = Modifier
                                     .weight(1f)
+                                    .then(rememberRestoreFocusModifier())
                                     .onFocusChanged { isFieldFocused = it.isFocused }
                                     .testTag(CREATE_COMMENT_BAR_TEXT_FIELD_TEST_TAG),
                                 shape = MaterialTheme.shapes.large,

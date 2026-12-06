@@ -54,3 +54,17 @@ also fixes an older bug: the picker selected white the moment it opened. Verifie
 items to" choice, and the epic picker, all kept through a rotation; the `dev` build reset the tag
 dialog and opened the picker on `#FFFFFF`. Next: step 4 is gated, so ask gregory whether to do it;
 otherwise step 5.
+
+## Step 4 — restore keyboard focus after recreation (gap 4, size M, optional)
+
+gregory chose to do it (2026-12-06) after steps 1–3.
+
+- [x] Verify: focused field → rotate → keyboard back up.
+
+Note: a saved "had focus" flag alone did nothing, because teardown reports the focus loss and the
+Nav3 entry's state holder saves again on disposal, after the activity's own save. The helper
+ignores focus loss below `STARTED` (plan, gap 4). Verified on `Taiga_Tablet`: the comment bar, edit
+description, create task (focus returns to the description, not the title) and wiki create page
+(slug) all keep focus and the keyboard through a rotation, and create task does through process
+death too. An issue opened without focusing anything stays without a keyboard. `RestoreFocusTest`
+(uikit jvmTest) fails if the lifecycle check is removed. Next: step 5, the full sign-off pass.

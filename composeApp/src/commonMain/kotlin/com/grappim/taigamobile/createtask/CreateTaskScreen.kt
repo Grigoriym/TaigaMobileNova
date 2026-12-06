@@ -31,6 +31,7 @@ import com.grappim.taigamobile.uikit.theme.TaigaMobilePreviewTheme
 import com.grappim.taigamobile.uikit.theme.mainHorizontalScreenPadding
 import com.grappim.taigamobile.uikit.utils.PreviewTaigaDarkLight
 import com.grappim.taigamobile.uikit.utils.RDrawable
+import com.grappim.taigamobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.taigamobile.uikit.widgets.dialog.LoadingDialog
 import com.grappim.taigamobile.uikit.widgets.editor.HintTextField
 import com.grappim.taigamobile.uikit.widgets.editor.MarkdownToolbar
@@ -109,7 +110,9 @@ fun CreateTaskScreenContent(state: CreateTaskState, modifier: Modifier = Modifie
                 Spacer(Modifier.height(8.dp))
 
                 HintTextField(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(rememberRestoreFocusModifier()),
                     hint = NativeText.Resource(RString.title_hint),
                     value = state.title,
                     onValueChange = { state.setTitle(it) },
@@ -131,6 +134,7 @@ fun CreateTaskScreenContent(state: CreateTaskState, modifier: Modifier = Modifie
                     HintTextField(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .then(rememberRestoreFocusModifier())
                             .testTag(CREATE_TASK_DESCRIPTION_TEST_TAG),
                         hint = NativeText.Resource(RString.description_hint),
                         value = state.description,
