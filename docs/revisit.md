@@ -228,9 +228,9 @@ multi-instance, etc.). Entry 71 (Settings two-pane) is Tier 2 territory, not a T
 2. Audit the app against Tier 3 on a tablet and a foldable AVD: rotation, fold/unfold, resize and
    multi-window on each main screen, checking scroll position and typed text survive. **Done
    2026-12-04:** [docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md](play-adaptive-quality/IMPLEMENTATION_PLAN.md) (steps in its `CHECKLIST.md`).
-   Layout passes (no letterboxing); state retention fails, mainly because `MainScreen.kt` rebuilds
-   the nav host when the shell switches between rail and drawer. The fix plan there has 6 parts
-   and is waiting for gregory's review.
+   Layout passed; state retention failed, mainly because `MainScreen.kt` rebuilt the nav host when
+   the shell switched between rail and drawer. **Fixed in the plan's steps 1–4; the step 5 sign-off
+   pass (2026-12-07) found no remaining Tier 3 failure.**
 3. Capture the foldable screenshots (folded and unfolded) for the Play listing.
 
 **Trigger:** before April 2027. Any Play release after that date is blocked until Tier 3 passes.
@@ -252,6 +252,7 @@ the loaded items, so they don't hit this. Likely cause, not yet confirmed by log
 or cache the paging flow in the ViewModel with `cachedIn` plus a saved initial key. Check the other
 paged lists (Kanban? Backlog? wiki?) for the same shape.
 
-**Trigger:** Tier 3 step 5 (full sign-off pass) if Play's state-retention check covers process
-death; otherwise whenever someone touches the paged list screens.
+**Trigger:** whenever someone touches the paged list screens. Not a Tier 3 blocker: Play's
+`T-Config_State` covers only rotation, fold/unfold, multi-window resize and desktop
+minimize/maximize, not process death (checked against the Tier 3 page during step 5, 2026-12-07).
 

@@ -7,11 +7,14 @@ causes, and what each step teaches.
 ## Summary
 
 From April 2027, Play blocks updates for apps that fail Tier 3. The app passes the layout half
-(no letterboxing, no compatibility mode, fills every window it was given). It fails the
+(no letterboxing, no compatibility mode, fills every window it was given). At the audit it failed the
 state-retention half: **UI state such as list scroll position, comment drafts and some dialog
 text is lost, or replaced with an older copy, when the window size changes.** The main cause is
 one structural bug in the app shell (`MainScreen.kt`), and it is small to fix. The losses on
 plain tablet rotation (gap 2) turned out to be a grappim-kit navigation bug, fixed in kit 0.1.11.
+
+**Status (2026-12-07): passes.** Steps 1–4 fixed gaps 1–4, and the step 5 sign-off pass (below)
+found no remaining Tier 3 failure on a 4:3 foldable, a 1:1 foldable or a tablet in desktop windowing.
 
 ## The Tier 3 checklist
 
@@ -21,19 +24,18 @@ read 2026-12-04. Guideline IDs are Google's.
 | Guideline | What it asks | Applies here? | Result |
 |---|---|---|---|
 | `Config_Changes` | Fill the window, no letterboxing or compatibility mode | yes | **pass** |
-| `Config_Changes` | Keep state (scroll, typed text, keyboard) through rotation, fold/unfold, resize | yes | **fail**: gaps 1–4 |
-| `Config_Combinations` | Same, for combinations (resize then rotate, rotate then fold) | yes | **fail**: follows from gaps 1–4 |
-| `Multi-Window_Functionality` | Fully usable in multi-window at every size | yes | pass on the sizes tried |
+| `Config_Changes` | Keep state (scroll, typed text, keyboard) through rotation, fold/unfold, resize | yes | **pass** after steps 1–4 (sign-off below) |
+| `Config_Combinations` | Same, for combinations (resize then rotate, rotate then fold) | yes | **pass** after steps 1–4 |
+| `Multi-Window_Functionality` | Fully usable in multi-window at every size | yes | **pass** (split-screen, freeform, desktop windowing) |
 | `Multi-Resume` | Keep updating when not focused; release camera/mic | barely: no media, camera or mic | n/a |
 | `Camera_Preview`, `Media_Projection` | Camera preview and screen capture | no: the app hands photo capture to another app | n/a |
-| `Keyboard_Input` | External keyboard input, switch physical/virtual without relaunch | yes | not tested separately (AVDs have a hardware keyboard; typing worked) |
-| `Mouse_Trackpad_Basic` | Click, select, scroll with a mouse/trackpad | yes | not tested |
-| `Stylus_Basic`, `Stylus_Text_Input` | Stylus navigation; handwriting into text fields on API 34+ | yes | not tested |
+| `Keyboard_Input` | External keyboard input, switch physical/virtual without relaunch | yes | **pass** |
+| `Mouse_Trackpad_Basic` | Click, select, scroll with a mouse/trackpad | yes | **pass** (click, wheel scroll) |
+| `Stylus_Basic`, `Stylus_Text_Input` | Stylus navigation; handwriting into text fields on API 34+ | yes | **pass** |
 
 Google's test note asks for a large-screen device (sw ≥ 600dp) and **both** foldable emulators
-(1:1 and 4:3 inner display) on API 31+. This audit used a tablet and one foldable (Pixel 9 Pro
-Fold, close to 1:1). The 4:3 foldable and desktop windowing (minimize/maximize) are still owed:
-step 5 in the checklist.
+(1:1 and 4:3 inner display) on API 31+. The audit used a tablet and one foldable (Pixel 9 Pro
+Fold, close to 1:1); the step 5 sign-off added the 4:3 foldable and desktop windowing.
 
 Tier 2 ([page](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2))
 is optional, for Play badging: adaptive layouts, secondary elements that don't stretch full-width,
@@ -264,11 +266,84 @@ lifecycle is below `STARTED`. One consequence: a field that had focus when the a
 background gets it back after process death, and so does a field whose keyboard the user had
 dismissed with Back (Compose keeps focus when the IME hides).
 
+## Sign-off pass (step 5, 2026-12-07)
+
+**Result: the app passes Tier 3.** Tested at `dev` d826ef35 (steps 1–4 merged), fdroid debug.
+Every check below was run from a fresh launch (`force-stop`, start), so it covers the first
+recreation after launch. The process id stayed the same throughout: these were recreations, not
+restarts.
+
+Devices:
+
+- `Taiga_Fold43`: Android Studio's "7.6in Foldable" profile (7.6" fold-in with outer display),
+  API 36, 1768×2208 at 420 dpi (674×841 dp unfolded, about 4:5). This is the closest profile
+  to 4:3 that the SDK ships; `pixel_fold` is 6:5. Headless, `adb emu fold` sets the
+  device state to `CLOSED` but the display stays 1768×2208. So "fold" here is
+  `wm size 884x2208` (the folded half, 337 dp wide, drawer layout), which is the same
+  size-changing recreation for the app. Rotation is `settings put system user_rotation`.
+- `Taiga_Fold` (Pixel 9 Pro Fold, about 1:1): a real `adb emu fold` (the display switches to
+  1080×2424) and `adb emu rotate`.
+- `Taiga_Tablet`: desktop windowing, entered with
+  `dumpsys activity service SystemUIService WMShell desktopmode moveTaskToDesk <taskId>`, which
+  gives a captioned window with minimize/maximize/close.
+
+`T-Config_State`. The sequence on both foldables was scroll or type, then fold, unfold, rotate
+to landscape and back. "Kept" means the first visible row or the field text read from a
+`uiautomator` dump matched before and after every change, and `mInputShown` stayed true for
+text fields.
+
+| Screen | What was set | 4:3 fold | 1:1 fold |
+|---|---|---|---|
+| Dashboard | two sections expanded, scrolled | kept | kept |
+| Epics | list scrolled | kept | kept |
+| Issues | list scrolled (two panes in landscape on 4:3; two panes unfolded on 1:1) | kept | kept |
+| Kanban | horizontal scroll | kept | kept |
+| Backlog | list scrolled | kept | kept |
+| Issue details | comment draft, keyboard up | kept, keyboard back | kept, keyboard back |
+| Create issue | title + description, description focused | kept, focus on description | kept |
+| Wiki create page | slug + content | kept, keyboard back | kept |
+| Settings → Tags → Add tag dialog | name + preset colour | kept | — (step 3 covered it on the tablet) |
+
+`T-Config_Combinations`: on both foldables, with a comment draft open over a scrolled Issues
+list, landscape → fold → portrait → unfold → fold → landscape → unfold → portrait (4:3), and rotate →
+fold → rotate → unfold → rotate ×2 (1:1). The draft, the keyboard and the list position were kept
+at every step, including the switch between one pane and the two-pane list-detail scene.
+
+Multi-window and desktop windowing:
+
+- 4:3 foldable, freeform window (`am start --windowingMode 5`, `am task resize`): 571 dp → 674 dp
+  (drawer → rail) → 571 dp → under 480 dp tall → full. The Epics scroll, an epic comment draft and
+  the keyboard were kept at each size. Home and back to the app also kept them.
+- Tablet desktop window: the caption's maximize and restore, plus `am task resize` down to
+  540×431 dp (below both breakpoints) and back. An epic comment draft, the keyboard and Kanban's
+  horizontal scroll were kept. The caption's minimize ends the desktop session; reopening the app
+  from the launcher brings it back fullscreen (the OS's choice), with the Epics scroll kept.
+- In a 600 dp tall desktop window the collapsed rail's last item (Settings) is cut off at the
+  bottom edge. The rail scrolls, so it is still reachable; not a Tier 3 failure.
+
+Input:
+
+- `Keyboard_Input`: a USB keyboard attached through the device's `uinput` shell command (a real
+  `KEYBOARD_QWERTY` device, unlike `input keyboard text`) while a comment draft was open. The
+  soft keyboard went away, the draft stayed, and keys typed on the external keyboard landed in
+  the field. Detaching it brought the soft keyboard back with the text intact, in the same process.
+- `Mouse_Trackpad_Basic`: `input mouse tap` on rail items and list rows, `input mouse scroll`
+  (wheel) up and down the Issues list. Trackpad gestures weren't tried separately; there's no
+  adb source for them.
+- `Stylus_Basic`: `input stylus tap` on rail items and rows, `input stylus swipe` scrolled Issues.
+- `Stylus_Text_Input`: with `stylus_handwriting_enabled` on, a stylus stroke inside the
+  comment field started Gboard's handwriting mode (its handwriting toolbar instead of the
+  keyboard) and the stroke was entered as text. Compose sets
+  `STYLUS_HANDWRITING_ENABLED=true` in the field's `EditorInfo`.
+
+Not tested: the desktop JVM app (not part of Play's checklist), a real trackpad, and playback
+(the app has none).
+
 ## Fix plan
 
 One PR per step; the steps, their sizes and their `Verify:` lines are in [CHECKLIST.md](CHECKLIST.md).
 Step 1 first: it's the biggest win and the smallest change, and step 2 can't be scoped until it
-lands. Steps 3 and 4 don't depend on it. Step 5 runs after 1–3 (and 4 if done).
+lands. Steps 3 and 4 don't depend on it. Step 5 runs after 1–3 (and 4 if done); its results are in "Sign-off pass" above.
 
 ## Side notes (not Tier 3 blockers)
 
