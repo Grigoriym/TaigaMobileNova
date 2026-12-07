@@ -2,6 +2,7 @@ package com.grappim.taigamobile.main
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -164,7 +165,7 @@ private fun MainScreenContent(
                 }
             },
             content = { paddingValues ->
-                Column(modifier = Modifier.padding(paddingValues)) {
+                Column(modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues)) {
                     OfflineIndicatorBanner(isOffline = isOffline)
                     LocalNetworkBanner(serverUrl = connectedServer)
 
