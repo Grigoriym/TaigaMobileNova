@@ -1,6 +1,6 @@
 # Google Play adaptive quality, Tier 3 audit
 
-Investigation for `docs/revisit.md` entry 72. Audited 2026-12-04 at `dev` d20e817f, fdroid debug build.
+Investigation for revisit entry 72 (now in `docs/archive/revisit-resolved.md`). Audited 2026-12-04 at `dev` d20e817f, fdroid debug build.
 Executable steps and progress: [CHECKLIST.md](CHECKLIST.md). This file is the reference: findings,
 causes, and what each step teaches.
 
@@ -15,6 +15,7 @@ plain tablet rotation (gap 2) turned out to be a grappim-kit navigation bug, fix
 
 **Status (2026-12-07): passes.** Steps 1–4 fixed gaps 1–4, and the step 5 sign-off pass (below)
 found no remaining Tier 3 failure on a 4:3 foldable, a 1:1 foldable or a tablet in desktop windowing.
+Step 6 put the 3 required foldable screenshots on the Play listing (2026-12-07). The initiative is complete.
 
 ## The Tier 3 checklist
 
@@ -339,11 +340,31 @@ Input:
 Not tested: the desktop JVM app (not part of Play's checklist), a real trackpad, and playback
 (the app has none).
 
+## Play listing screenshots (step 6, 2026-12-07)
+
+Play's foldable set: at least one 1:1 unfolded, one 4:3 landscape unfolded and one 10:16 portrait
+folded screenshot, PNG or JPEG, each side 960–3840 px
+([Play Console help](https://support.google.com/googleplay/android-developer/answer/9866151)). For
+a 1:1 foldable the folded screen reuses the phone screenshots.
+
+How they were made, so the next set matches:
+- `Taiga_Fold43`, fdroid debug build, local instance (`10.0.2.2:9000`), dark theme
+  (`cmd uimode night yes`), the same test data as the existing tablet screenshots.
+- No AVD display is an exact ratio, so `wm size` sets it: `2208x2208` (1:1, Issues with an issue
+  open in the detail pane), `2360x1770` (4:3, Kanban), `1105x1768` (10:16, user story #12 opened
+  from Kanban). At `2208x1656` the rail's Settings label was cut off (the rail scrolls, so it's not
+  a bug), so the 4:3 shot keeps the real device height.
+- SystemUI demo mode for a clean status bar (12:00, full Wi-Fi and battery, no notifications).
+- `screencap` writes RGBA; converted with `ffmpeg -pix_fmt rgb24`, since Play asks for 24-bit PNG.
+
+The first take showed the comment bar's doubled navigation-bar inset (revisit entry 74), fixed in
+#528 before the final take.
+
 ## Fix plan
 
 One PR per step; the steps, their sizes and their `Verify:` lines are in [CHECKLIST.md](CHECKLIST.md).
 Step 1 first: it's the biggest win and the smallest change, and step 2 can't be scoped until it
-lands. Steps 3 and 4 don't depend on it. Step 5 runs after 1–3 (and 4 if done); its results are in "Sign-off pass" above.
+lands. Steps 3 and 4 don't depend on it. Step 5 runs after 1–3 (and 4 if done); its results are in "Sign-off pass" above. Step 6 is in "Play listing screenshots".
 
 ## Side notes (not Tier 3 blockers)
 

@@ -1,13 +1,9 @@
 # Google Play adaptive quality (Tier 3) — checklist
 
-**Progress:** 5 / 6 · **Current step:** 6
+**Progress:** 6 / 6 · **Current step:** none — initiative complete
 
 Plan, findings and rationale: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) (the 2026-12-04
-audit for `docs/revisit.md` entry 72). Finished steps move to `CHECKLIST-DONE.md`. One PR into
+audit for revisit entry 72, now in `docs/archive/revisit-resolved.md`). Finished steps move to `CHECKLIST-DONE.md`. One PR into
 `dev` per step. Deadline: Play blocks updates for apps failing Tier 3 from April 2027.
 
-## Step 6 — foldable screenshots for the Play listing (size S)
-
-Revisit entry 72's step 3. Needs gregory for the Play Console upload.
-
-- [ ] Verify: 3 foldable screenshots uploaded in Play Console.
+No open steps; the queue is empty.

@@ -72,6 +72,7 @@ Still-open items live in [docs/revisit.md](../revisit.md); nothing here needs a 
 | 67 | [CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429)](#67-ci-keeps-downloading-from-maven-central-despite-the-gradle-cache-and-central-now-rate-limits-429) | ✅ resolved 2026-12-01 |
 | 68 | [`code_analysis.yml` interpolates `github.head_ref` straight into a shell script](#68-code_analysisyml-interpolates-githubhead_ref-straight-into-a-shell-script) | ✅ resolved 2026-12-01 |
 | 69 | [`MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)](#69-markdowntextwidgetrendertest-asserts-before-the-markdown-has-rendered-flaky-on-ci) | ✅ resolved 2026-12-01 |
+| 72 | [Google Play adaptive quality standards (April 2027)](#72-google-play-adaptive-quality-standards-april-2027) | ✅ resolved 2026-12-07 |
 | 74 | [Comment bar sits a nav-bar height above the bottom](#74-comment-bar-sits-a-nav-bar-height-above-the-bottom) | ✅ resolved 2026-12-07 |
 | 46 | [No deep-link readiness plan yet (3 Navigation 3 patterns queued)](#46-no-deep-link-readiness-plan-yet-3-navigation-3-patterns-queued-for-whenever-links-are-added) | 🗑️ dropped 2026-11-23 |
 | 45 | [Tablet nav rail/permanent drawer still has no scroll safety net](#45-tablet-nav-railpermanent-drawer-still-has-no-scroll-safety-net) | ✅ resolved 2026-11-24 |
@@ -2749,6 +2750,45 @@ found one more no-wait case: `ExpandableMarkdownTextTest.shortTextNeverShowsExpa
 `Show more`/`Show less` don't exist straight after `setContent`. That can't flake, but it passed
 before anything rendered, so it proved nothing. It now waits for the text first. The other Markdown
 render tests already wait.
+
+## 72. Google Play adaptive quality standards (April 2027)
+
+Google Play post, 2026-11-18:
+[Google Play adaptive quality standards](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards).
+Added by gregory, 2026-12-04. Applies to the `gplay` flavor's Play listing; F-Droid is unaffected.
+
+**What Play will require from April 2027** (from the post; the tier pages are summarized in the audit doc linked below):
+- **Tier 3, "Adaptive ready" — mandatory.** Fill the available display area with no letterboxing
+  or compatibility mode, and preserve state (scroll position, text input, media playback) across
+  rotation, fold/unfold and resizing, including multi-window. An app below this "will no longer be
+  able to publish or update on Google Play".
+- **3 foldable screenshots** on the Play listing, on top of the 2 phone ones, required for any
+  listing update. Already uploadable in Play Console (Grow > Store presence > Store listings).
+- **Target API 37** for new apps and updates, from August 2027. This app already targets 37
+  (CLAUDE.md, Platforms).
+
+**Optional, for Play badging:** Tier 2 "Adaptive optimized" (responsive multi-pane layouts,
+external keyboard/mouse/trackpad/stylus support) and Tier 1 "Adaptive differentiated" (postures,
+multi-instance, etc.). Entry 71 (Settings two-pane) is Tier 2 territory, not a Tier 3 blocker.
+
+**What to do:**
+1. Read the real checklists (done 2026-12-04, summarized in the audit doc below):
+   [Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) and
+   [Tier 2](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2).
+2. Audit the app against Tier 3 on a tablet and a foldable AVD: rotation, fold/unfold, resize and
+   multi-window on each main screen, checking scroll position and typed text survive. **Done
+   2026-12-04:** [docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md](../play-adaptive-quality/IMPLEMENTATION_PLAN.md) (steps in its `CHECKLIST.md`).
+   Layout passed; state retention failed, mainly because `MainScreen.kt` rebuilt the nav host when
+   the shell switched between rail and drawer. **Fixed in the plan's steps 1–4; the step 5 sign-off
+   pass (2026-12-07) found no remaining Tier 3 failure.**
+3. Capture the foldable screenshots (folded and unfolded) for the Play listing. **Done 2026-12-07.**
+
+**Trigger:** before April 2027. Any Play release after that date is blocked until Tier 3 passes.
+
+**Fix (2026-12-07):** done. Steps 1–4 of [docs/play-adaptive-quality/](../play-adaptive-quality/CHECKLIST-DONE.md)
+fixed the state-retention gaps, the step 5 sign-off pass found no remaining Tier 3 failure, and
+step 6 put the 3 foldable screenshots on the Play listing (uploaded by gregory). Process-death
+scroll loss on paged lists is outside Tier 3 and stays open as revisit entry 73.
 
 ## 74. Comment bar sits a nav-bar height above the bottom
 
