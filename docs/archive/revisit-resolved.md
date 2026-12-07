@@ -72,6 +72,7 @@ Still-open items live in [docs/revisit.md](../revisit.md); nothing here needs a 
 | 67 | [CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429)](#67-ci-keeps-downloading-from-maven-central-despite-the-gradle-cache-and-central-now-rate-limits-429) | ✅ resolved 2026-12-01 |
 | 68 | [`code_analysis.yml` interpolates `github.head_ref` straight into a shell script](#68-code_analysisyml-interpolates-githubhead_ref-straight-into-a-shell-script) | ✅ resolved 2026-12-01 |
 | 69 | [`MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)](#69-markdowntextwidgetrendertest-asserts-before-the-markdown-has-rendered-flaky-on-ci) | ✅ resolved 2026-12-01 |
+| 74 | [Comment bar sits a nav-bar height above the bottom](#74-comment-bar-sits-a-nav-bar-height-above-the-bottom) | ✅ resolved 2026-12-07 |
 | 46 | [No deep-link readiness plan yet (3 Navigation 3 patterns queued)](#46-no-deep-link-readiness-plan-yet-3-navigation-3-patterns-queued-for-whenever-links-are-added) | 🗑️ dropped 2026-11-23 |
 | 45 | [Tablet nav rail/permanent drawer still has no scroll safety net](#45-tablet-nav-railpermanent-drawer-still-has-no-scroll-safety-net) | ✅ resolved 2026-11-24 |
 
@@ -2748,3 +2749,31 @@ found one more no-wait case: `ExpandableMarkdownTextTest.shortTextNeverShowsExpa
 `Show more`/`Show less` don't exist straight after `setContent`. That can't flake, but it passed
 before anything rendered, so it proved nothing. It now waits for the text first. The other Markdown
 render tests already wait.
+
+## 74. Comment bar sits a nav-bar height above the bottom
+
+Found 2026-12-07 while capturing the Play foldable screenshots (`docs/play-adaptive-quality/`,
+step 6) on `Taiga_Fold43`. On every details screen with a comment bar (issue, user story), there is
+an empty band under the bar about twice the navigation bar's height. Folded at 1105×1768 the
+navigation bar is 84 px (`dumpsys window`: `navigationBars frame=[0,1684][1105,1768]`), and the
+bar's surface ends at y≈1598, 170 px above the bottom. The 1:1 two-pane Issues shot has the same
+band under the detail pane.
+
+**Likely cause:** the bottom inset is applied twice. `MainScreen.kt:148`'s `Scaffold` keeps its
+default `contentWindowInsets` (system bars) and passes it on through `Modifier.padding(paddingValues)`
+(`MainScreen.kt:166`), which pads but doesn't consume the insets. Then
+`CreateCommentBar.kt:72` adds `.navigationBarsPadding()` again. The `.imePadding()` there may double
+up with the `Scaffold`'s own `imePadding()` (`MainScreen.kt:149`) the same way. Not yet confirmed
+by changing either one.
+
+**Possible fix:** consume what the `Scaffold` already applied (`consumeWindowInsets(paddingValues)`
+next to `MainScreen.kt:166`'s `padding`), or drop the comment bar's own inset padding. Check the
+keyboard-open case and other screens that pad for the navigation bar themselves before choosing.
+
+**Fix (2026-12-07):** `MainScreen.kt`'s content `Column` now calls `consumeWindowInsets(paddingValues)`
+after `padding(paddingValues)`, so nothing under the nav host adds the navigation bar's inset a
+second time. `CreateCommentBar` keeps its own `navigationBarsPadding()`/`imePadding()`; under the
+shell they are now zero. Checked on `Taiga_Fold43`: folded, the bar ends at y=1684, where the 84 px
+navigation bar starts; with the keyboard open, the bar and its formatting toolbar sit directly on
+the keyboard. The other inset modifiers under the nav host are all `imePadding()`, which the
+`Scaffold`'s own `imePadding()` already consumed, so they are unchanged.
