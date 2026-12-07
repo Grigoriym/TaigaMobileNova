@@ -68,3 +68,19 @@ description, create task (focus returns to the description, not the title) and w
 (slug) all keep focus and the keyboard through a rotation, and create task does through process
 death too. An issue opened without focusing anything stays without a keyboard. `RestoreFocusTest`
 (uikit jvmTest) fails if the lifecycle check is removed. Next: step 5, the full sign-off pass.
+
+## Step 5 — full Tier 3 sign-off pass (size M)
+
+Depends on steps 1–4. Add a 4:3 foldable AVD; test desktop windowing
+(minimize/maximize/restore); run `T-Config_State` and `T-Config_Combinations` on every main
+screen; basic keyboard, mouse and stylus input.
+
+- [x] Verify: pass/fail per screen recorded in IMPLEMENTATION_PLAN.md.
+
+Note: the SDK has no exact 4:3 foldable profile. The closest is "7.6in Foldable" (`Taiga_Fold43`,
+about 4:5), and headless its `emu fold` doesn't shrink the display, so the fold there was
+`wm size 884x2208`. Desktop windowing was entered with WMShell's `moveTaskToDesk`, and the keyboard
+test attached a real external keyboard through `uinput`. Every main screen kept its scroll, text
+and keyboard through fold, rotate, combinations, freeform resize and desktop
+maximize/restore/minimize. No new fix needed; full table in the plan's "Sign-off pass". Next:
+step 6, foldable screenshots for the Play listing, which needs gregory for the Play Console upload.

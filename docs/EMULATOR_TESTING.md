@@ -186,4 +186,9 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
   first. The shell switches from rail to drawer below 600 dp wide or 480 dp tall, so folded is
   drawer and unfolded is rail; before kit 0.1.10's `AdaptiveNavigationWidget` that switch lost all entry state. Foldable and
   split-screen adb technique is in the `emulator-testing` skill. Worked example:
-  `docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`.
+  `docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`; its "Sign-off pass" section lists every
+  main screen and what to set on it (rows to scroll, fields to type in) for a full re-run.
+- **The seeded data the adaptive checks rely on is on the local instance**: issues `#24`–`#63`
+  ("Adaptive audit issue N"), epics `#64` onward ("Adaptive audit epic N"). With ~40 rows, two slow
+  swipes scroll Issues to about `#55`. On a two-pane Issues layout, swipe on the list pane's x, not
+  the screen centre: the centre lands in the empty detail pane and nothing scrolls.
