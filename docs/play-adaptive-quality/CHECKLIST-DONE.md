@@ -84,3 +84,16 @@ test attached a real external keyboard through `uinput`. Every main screen kept 
 and keyboard through fold, rotate, combinations, freeform resize and desktop
 maximize/restore/minimize. No new fix needed; full table in the plan's "Sign-off pass". Next:
 step 6, foldable screenshots for the Play listing, which needs gregory for the Play Console upload.
+
+## Step 6 — foldable screenshots for the Play listing (size S)
+
+Revisit entry 72's step 3. Needs gregory for the Play Console upload.
+
+- [x] Verify: 3 foldable screenshots uploaded in Play Console.
+
+Note: Play needs a 1:1 unfolded, a 4:3 landscape unfolded and a 10:16 portrait folded shot. They
+were taken on `Taiga_Fold43` at exact ratios set with `wm size`: Issues two-pane, Kanban and a user
+story (recipe in the plan's "Play listing screenshots"). The shots showed an empty band under the
+comment bar, so it was fixed first in #528 (revisit entry 74) and the shots retaken. gregory
+uploaded them on 2026-12-07. The queue is empty: Tier 3 and revisit entry 72 are complete.
+
