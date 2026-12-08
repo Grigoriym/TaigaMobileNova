@@ -53,7 +53,7 @@ androidxTestUiautomator = "2.4.1"
 buildKonfig = "0.24.1"
 
 # https://github.com/JetBrains/kotlin/releases
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 # https://github.com/Kotlin/kotlinx.coroutines/releases
 coroutines = "1.11.0"
 ksp = "2.3.15"
@@ -64,7 +64,7 @@ kotlinx-collections = "0.5.2"
 # https://github.com/Kotlin/kotlinx-datetime/releases
 kotlin-date-time = "0.8.0"
 kotlinx-io-core = "0.9.3"
-kotlinTest = "2.4.21"
+kotlinTest = "2.5.0"
 # https://github.com/Kotlin/kotlinx-atomicfu/releases
 atomicfu = "0.33.0"
 # https://github.com/cashapp/turbine/releases
