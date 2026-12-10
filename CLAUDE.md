@@ -736,6 +736,8 @@ entries were: move the whole section to
 paragraph appended describing what changed, and remove it from `revisit.md`.** Both files keep a
 `| # | Item | ... |` index table above their sections — update both, not just the section body, or
 the index goes stale while the section itself disappears. Confirmed 2026-09-11 closing entry 54.
+An entry gregory decides not to fix is closed the same way, with a `**Decision (date): won't fix.**`
+paragraph instead of `**Fix**` (entry 73).
 
 The test: Every changed line should trace directly to the user's request.
 
