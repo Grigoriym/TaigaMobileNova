@@ -205,8 +205,9 @@ launch on `Taiga_Tablet`: Issues scroll, Epics scroll, epic comment draft, Kanba
 and Create issue title + description are all kept. On `Taiga_Fold`, Issues and Epics scroll
 survive fold and unfold right after launch. Process death (`am kill`): the epic comment draft
 comes back, but the Issues scroll returns to the top. That one is the paged list being empty on the
-first frames with a new ViewModel, not saved state, so it's tracked separately as `docs/revisit.md`
-entry 73.
+first frames with a new ViewModel, not saved state. It was tracked separately as revisit entry 73
+and closed as won't fix (2026-12-10,
+[investigation](../issues/2026-12-10-paged-lists-lose-scroll-after-process-death.md)).
 
 **Lesson for later checks:** test rotation on the first recreation after launch, not only after
 some other recreation. A bug that fires once per process looks screen-specific otherwise.

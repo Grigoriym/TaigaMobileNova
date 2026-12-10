@@ -73,6 +73,7 @@ Still-open items live in [docs/revisit.md](../revisit.md); nothing here needs a 
 | 68 | [`code_analysis.yml` interpolates `github.head_ref` straight into a shell script](#68-code_analysisyml-interpolates-githubhead_ref-straight-into-a-shell-script) | ✅ resolved 2026-12-01 |
 | 69 | [`MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)](#69-markdowntextwidgetrendertest-asserts-before-the-markdown-has-rendered-flaky-on-ci) | ✅ resolved 2026-12-01 |
 | 72 | [Google Play adaptive quality standards (April 2027)](#72-google-play-adaptive-quality-standards-april-2027) | ✅ resolved 2026-12-07 |
+| 73 | [Paged lists lose scroll position after process death](#73-paged-lists-lose-scroll-position-after-process-death) | ❌ won't fix 2026-12-10 |
 | 74 | [Comment bar sits a nav-bar height above the bottom](#74-comment-bar-sits-a-nav-bar-height-above-the-bottom) | ✅ resolved 2026-12-07 |
 | 46 | [No deep-link readiness plan yet (3 Navigation 3 patterns queued)](#46-no-deep-link-readiness-plan-yet-3-navigation-3-patterns-queued-for-whenever-links-are-added) | 🗑️ dropped 2026-11-23 |
 | 45 | [Tablet nav rail/permanent drawer still has no scroll safety net](#45-tablet-nav-railpermanent-drawer-still-has-no-scroll-safety-net) | ✅ resolved 2026-11-24 |
@@ -2789,6 +2790,34 @@ multi-instance, etc.). Entry 71 (Settings two-pane) is Tier 2 territory, not a T
 fixed the state-retention gaps, the step 5 sign-off pass found no remaining Tier 3 failure, and
 step 6 put the 3 foldable screenshots on the Play listing (uploaded by gregory). Process-death
 scroll loss on paged lists is outside Tier 3 and stays open as revisit entry 73.
+
+## 73. Paged lists lose scroll position after process death
+
+Found 2026-12-05 during Tier 3 step 2 (`docs/play-adaptive-quality/`) on `Taiga_Tablet`, kit 0.1.11.
+Scroll Issues to `#32`, Home, `am kill`, relaunch with `am start -n`: Issues comes back, at the top.
+In the same check the epic comment draft (a plain `rememberSaveable`) came back, so saved state is
+restored. The paged list is the difference: `IssuesScreen.kt:175` and `EpicsScreen.kt:175` use a
+`LazyColumn` with the default `rememberLazyListState()` over `collectAsLazyPagingItems()`. After a
+process death the ViewModel is new, so the first frames have 0 items and the restored index is
+clamped to 0 before the first page loads. Rotation and fold keep the old ViewModel, and with it
+the loaded items, so they don't hit this. Likely cause, not yet confirmed by logging.
+
+**Possible fixes:** hold the `LazyListState` until `itemCount > 0` before handing it to the list,
+or cache the paging flow in the ViewModel with `cachedIn` plus a saved initial key. Check the other
+paged lists (Kanban? Backlog? wiki?) for the same shape.
+
+**Trigger:** whenever someone touches the paged list screens. Not a Tier 3 blocker: Play's
+`T-Config_State` covers only rotation, fold/unfold, multi-window resize and desktop
+minimize/maximize, not process death (checked against the Tier 3 page during step 5, 2026-12-07).
+
+**Decision (2026-12-10): won't fix.** Confirmed by logging on `Pixel_10a`: the saved index is
+restored (`idx=36`) and then clamped to 0 because the new ViewModel's `LazyPagingItems` is still
+empty on the first measure. Positions past the first load (20 items) could only come back by fetching
+those pages again from the server, since list items aren't stored offline. gregory chose to keep the
+current behavior. Evidence, the six affected screens and the options weighed (deferred list state,
+load-until-reached, won't fix):
+[docs/issues/2026-12-10-paged-lists-lose-scroll-after-process-death.md](../issues/2026-12-10-paged-lists-lose-scroll-after-process-death.md).
+
 
 ## 74. Comment bar sits a nav-bar height above the bottom
 
