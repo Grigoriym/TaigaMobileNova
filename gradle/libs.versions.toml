@@ -36,6 +36,12 @@ composeRules = "0.6.10"
 
 # https://developer.android.com/reference/tools/gradle-api
 agp = "9.5.3"
+# R8 pinned ahead of the one bundled with AGP: R8 9.5.29 (AGP 9.5.3) gave different dex output on
+# identical inputs, which broke F-Droid's reproducible build
+# (docs/issues/2026-12-10-fdroid-r8-nondeterministic.md). Re-check with r8-determinism.yml's rerun
+# loop before bumping or dropping it.
+# https://maven.google.com/web/index.html#com.android.tools:r8
+r8 = "9.6.1"
 # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
 androidDesugarJdkLibs = "2.1.5"
 
@@ -250,6 +256,9 @@ turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine
 composeRules-ktlint = { module = "io.nlopez.compose.rules:ktlint", version.ref = "composeRules" }
 composeRules-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "composeRules" }
 build-konfig = { module = "com.codingfeline.buildkonfig:buildkonfig-gradle-plugin", version.ref = "buildKonfig" }
+
+# Root buildscript classpath (see the `r8` version comment)
+r8 = { module = "com.android.tools:r8", version.ref = "r8" }
 
 # Dependencies of the included build-logic
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
