@@ -532,7 +532,12 @@ reports at all until `--rerun-tasks` forced re-execution (see
 into `dev` and `master`, and on pushes to `dev`, so a fix committed onto a `release/vX.Y.Z` branch
 gets built too. `code_analysis.yml` (detekt, ktlint, Android lint, `jvmTest`, Kover + Codecov,
 `:koverVerify`) runs on PRs into both. Both skip docs-only changes (`paths-ignore`).
-Neither is a required status check; nothing blocks merging a red PR but discipline.
+`r8-determinism.yml` runs only on a `release/*` → `master` PR: it reruns R8 on `fdroidRelease` ten
+times and fails if the output ever differs, since F-Droid's reproducible build breaks on an R8 flip
+([docs/issues/2026-12-10-fdroid-r8-nondeterministic.md](docs/issues/2026-12-10-fdroid-r8-nondeterministic.md)).
+R8 is pinned ahead of AGP's bundled one (`r8` in the version catalog); an AGP bump that ships a newer
+R8 means re-checking whether the pin is still needed.
+None of these is a required status check; nothing blocks merging a red PR but discipline.
 
 A `composeRules` bump can need a matching `detekt` bump: 0.6.10 is built against detekt
 2.0.0-alpha.7's API and fails on alpha.6 with a missing `Config.valueOrNull` (#513). Land them together.
