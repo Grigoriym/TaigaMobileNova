@@ -34,6 +34,7 @@ import com.grappim.taigamobile.strings.generated.resources.discard
 import com.grappim.taigamobile.strings.generated.resources.edit_description
 import com.grappim.taigamobile.strings.generated.resources.keep_editing
 import com.grappim.taigamobile.strings.generated.resources.save
+import com.grappim.taigamobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.taigamobile.uikit.widgets.dialog.ConfirmActionDialog
 import com.grappim.taigamobile.uikit.widgets.editor.MarkdownToolbar
 import com.grappim.taigamobile.uikit.widgets.editor.MentionSuggestionsRow
@@ -143,6 +144,7 @@ fun EditDescriptionContent(state: EditDescriptionState, members: ImmutableList<T
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .then(rememberRestoreFocusModifier())
                     .testTag(EDIT_DESCRIPTION_TEXT_FIELD_TEST_TAG),
                 value = state.currentDescription,
                 onValueChange = { newValue ->

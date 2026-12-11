@@ -54,6 +54,9 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
 
 ## App-specific gotchas
 
+- **A drawer/rail section reopens where you left it.** Each top-level section keeps its own
+  sub-stack, so tapping Settings after a check inside Settings → Attributes → Issue Statuses lands back
+  on Issue Statuses, not the Settings list. Dump after each navigation tap before chaining the next.
 - **Settings → Attributes (Tags, Project Values) is shown only to a project admin** (`canSeeAttributes`).
   Log in as the seeded `admin` to reach it; a non-admin's Settings has no Attributes row and no error.
 - **A real Play in-app update can't be triggered on an emulator** (the app isn't installed from
@@ -178,3 +181,14 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
   `adb shell "run-as com.grappim.taigamobile.fdroid.debug sh -c 'nc -z -w 3 10.0.2.2 9000; echo \$?'"`,
   then tap Retry (2026-11-24).
 
+- **Adaptive (Tier 3) checks need a foldable AVD and seeded lists.** The local instance's stock
+  data (2 issues, 1 epic) can't scroll; post extra issues/epics/user stories through the API
+  first. The shell switches from rail to drawer below 600 dp wide or 480 dp tall, so folded is
+  drawer and unfolded is rail; before kit 0.1.10's `AdaptiveNavigationWidget` that switch lost all entry state. Foldable and
+  split-screen adb technique is in the `emulator-testing` skill. Worked example:
+  `docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`; its "Sign-off pass" section lists every
+  main screen and what to set on it (rows to scroll, fields to type in) for a full re-run.
+- **The seeded data the adaptive checks rely on is on the local instance**: issues `#24`–`#63`
+  ("Adaptive audit issue N"), epics `#64` onward ("Adaptive audit epic N"). With ~40 rows, two slow
+  swipes scroll Issues to about `#55`. On a two-pane Issues layout, swipe on the list pane's x, not
+  the screen centre: the centre lands in the empty detail pane and nothing scrolls.

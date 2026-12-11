@@ -72,6 +72,9 @@ Still-open items live in [docs/revisit.md](../revisit.md); nothing here needs a 
 | 67 | [CI keeps downloading from Maven Central despite the Gradle cache, and Central now rate-limits (429)](#67-ci-keeps-downloading-from-maven-central-despite-the-gradle-cache-and-central-now-rate-limits-429) | ✅ resolved 2026-12-01 |
 | 68 | [`code_analysis.yml` interpolates `github.head_ref` straight into a shell script](#68-code_analysisyml-interpolates-githubhead_ref-straight-into-a-shell-script) | ✅ resolved 2026-12-01 |
 | 69 | [`MarkdownTextWidgetRenderTest` asserts before the Markdown has rendered (flaky on CI)](#69-markdowntextwidgetrendertest-asserts-before-the-markdown-has-rendered-flaky-on-ci) | ✅ resolved 2026-12-01 |
+| 72 | [Google Play adaptive quality standards (April 2027)](#72-google-play-adaptive-quality-standards-april-2027) | ✅ resolved 2026-12-07 |
+| 73 | [Paged lists lose scroll position after process death](#73-paged-lists-lose-scroll-position-after-process-death) | ❌ won't fix 2026-12-10 |
+| 74 | [Comment bar sits a nav-bar height above the bottom](#74-comment-bar-sits-a-nav-bar-height-above-the-bottom) | ✅ resolved 2026-12-07 |
 | 46 | [No deep-link readiness plan yet (3 Navigation 3 patterns queued)](#46-no-deep-link-readiness-plan-yet-3-navigation-3-patterns-queued-for-whenever-links-are-added) | 🗑️ dropped 2026-11-23 |
 | 45 | [Tablet nav rail/permanent drawer still has no scroll safety net](#45-tablet-nav-railpermanent-drawer-still-has-no-scroll-safety-net) | ✅ resolved 2026-11-24 |
 
@@ -2748,3 +2751,98 @@ found one more no-wait case: `ExpandableMarkdownTextTest.shortTextNeverShowsExpa
 `Show more`/`Show less` don't exist straight after `setContent`. That can't flake, but it passed
 before anything rendered, so it proved nothing. It now waits for the text first. The other Markdown
 render tests already wait.
+
+## 72. Google Play adaptive quality standards (April 2027)
+
+Google Play post, 2026-11-18:
+[Google Play adaptive quality standards](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards).
+Added by gregory, 2026-12-04. Applies to the `gplay` flavor's Play listing; F-Droid is unaffected.
+
+**What Play will require from April 2027** (from the post; the tier pages are summarized in the audit doc linked below):
+- **Tier 3, "Adaptive ready" — mandatory.** Fill the available display area with no letterboxing
+  or compatibility mode, and preserve state (scroll position, text input, media playback) across
+  rotation, fold/unfold and resizing, including multi-window. An app below this "will no longer be
+  able to publish or update on Google Play".
+- **3 foldable screenshots** on the Play listing, on top of the 2 phone ones, required for any
+  listing update. Already uploadable in Play Console (Grow > Store presence > Store listings).
+- **Target API 37** for new apps and updates, from August 2027. This app already targets 37
+  (CLAUDE.md, Platforms).
+
+**Optional, for Play badging:** Tier 2 "Adaptive optimized" (responsive multi-pane layouts,
+external keyboard/mouse/trackpad/stylus support) and Tier 1 "Adaptive differentiated" (postures,
+multi-instance, etc.). Entry 71 (Settings two-pane) is Tier 2 territory, not a Tier 3 blocker.
+
+**What to do:**
+1. Read the real checklists (done 2026-12-04, summarized in the audit doc below):
+   [Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) and
+   [Tier 2](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2).
+2. Audit the app against Tier 3 on a tablet and a foldable AVD: rotation, fold/unfold, resize and
+   multi-window on each main screen, checking scroll position and typed text survive. **Done
+   2026-12-04:** [docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md](../play-adaptive-quality/IMPLEMENTATION_PLAN.md) (steps in its `CHECKLIST.md`).
+   Layout passed; state retention failed, mainly because `MainScreen.kt` rebuilt the nav host when
+   the shell switched between rail and drawer. **Fixed in the plan's steps 1–4; the step 5 sign-off
+   pass (2026-12-07) found no remaining Tier 3 failure.**
+3. Capture the foldable screenshots (folded and unfolded) for the Play listing. **Done 2026-12-07.**
+
+**Trigger:** before April 2027. Any Play release after that date is blocked until Tier 3 passes.
+
+**Fix (2026-12-07):** done. Steps 1–4 of [docs/play-adaptive-quality/](../play-adaptive-quality/CHECKLIST-DONE.md)
+fixed the state-retention gaps, the step 5 sign-off pass found no remaining Tier 3 failure, and
+step 6 put the 3 foldable screenshots on the Play listing (uploaded by gregory). Process-death
+scroll loss on paged lists is outside Tier 3 and stays open as revisit entry 73.
+
+## 73. Paged lists lose scroll position after process death
+
+Found 2026-12-05 during Tier 3 step 2 (`docs/play-adaptive-quality/`) on `Taiga_Tablet`, kit 0.1.11.
+Scroll Issues to `#32`, Home, `am kill`, relaunch with `am start -n`: Issues comes back, at the top.
+In the same check the epic comment draft (a plain `rememberSaveable`) came back, so saved state is
+restored. The paged list is the difference: `IssuesScreen.kt:175` and `EpicsScreen.kt:175` use a
+`LazyColumn` with the default `rememberLazyListState()` over `collectAsLazyPagingItems()`. After a
+process death the ViewModel is new, so the first frames have 0 items and the restored index is
+clamped to 0 before the first page loads. Rotation and fold keep the old ViewModel, and with it
+the loaded items, so they don't hit this. Likely cause, not yet confirmed by logging.
+
+**Possible fixes:** hold the `LazyListState` until `itemCount > 0` before handing it to the list,
+or cache the paging flow in the ViewModel with `cachedIn` plus a saved initial key. Check the other
+paged lists (Kanban? Backlog? wiki?) for the same shape.
+
+**Trigger:** whenever someone touches the paged list screens. Not a Tier 3 blocker: Play's
+`T-Config_State` covers only rotation, fold/unfold, multi-window resize and desktop
+minimize/maximize, not process death (checked against the Tier 3 page during step 5, 2026-12-07).
+
+**Decision (2026-12-10): won't fix.** Confirmed by logging on `Pixel_10a`: the saved index is
+restored (`idx=36`) and then clamped to 0 because the new ViewModel's `LazyPagingItems` is still
+empty on the first measure. Positions past the first load (20 items) could only come back by fetching
+those pages again from the server, since list items aren't stored offline. gregory chose to keep the
+current behavior. Evidence, the six affected screens and the options weighed (deferred list state,
+load-until-reached, won't fix):
+[docs/issues/2026-12-10-paged-lists-lose-scroll-after-process-death.md](../issues/2026-12-10-paged-lists-lose-scroll-after-process-death.md).
+
+
+## 74. Comment bar sits a nav-bar height above the bottom
+
+Found 2026-12-07 while capturing the Play foldable screenshots (`docs/play-adaptive-quality/`,
+step 6) on `Taiga_Fold43`. On every details screen with a comment bar (issue, user story), there is
+an empty band under the bar about twice the navigation bar's height. Folded at 1105×1768 the
+navigation bar is 84 px (`dumpsys window`: `navigationBars frame=[0,1684][1105,1768]`), and the
+bar's surface ends at y≈1598, 170 px above the bottom. The 1:1 two-pane Issues shot has the same
+band under the detail pane.
+
+**Likely cause:** the bottom inset is applied twice. `MainScreen.kt:148`'s `Scaffold` keeps its
+default `contentWindowInsets` (system bars) and passes it on through `Modifier.padding(paddingValues)`
+(`MainScreen.kt:166`), which pads but doesn't consume the insets. Then
+`CreateCommentBar.kt:72` adds `.navigationBarsPadding()` again. The `.imePadding()` there may double
+up with the `Scaffold`'s own `imePadding()` (`MainScreen.kt:149`) the same way. Not yet confirmed
+by changing either one.
+
+**Possible fix:** consume what the `Scaffold` already applied (`consumeWindowInsets(paddingValues)`
+next to `MainScreen.kt:166`'s `padding`), or drop the comment bar's own inset padding. Check the
+keyboard-open case and other screens that pad for the navigation bar themselves before choosing.
+
+**Fix (2026-12-07):** `MainScreen.kt`'s content `Column` now calls `consumeWindowInsets(paddingValues)`
+after `padding(paddingValues)`, so nothing under the nav host adds the navigation bar's inset a
+second time. `CreateCommentBar` keeps its own `navigationBarsPadding()`/`imePadding()`; under the
+shell they are now zero. Checked on `Taiga_Fold43`: folded, the bar ends at y=1684, where the 84 px
+navigation bar starts; with the keyboard open, the bar and its formatting toolbar sit directly on
+the keyboard. The other inset modifiers under the nav host are all `imePadding()`, which the
+`Scaffold`'s own `imePadding()` already consumed, so they are unchanged.

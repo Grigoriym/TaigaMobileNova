@@ -23,7 +23,6 @@ now that the table below covers everything left.
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
 | 70 | Kotlin 2.5.0 blocked by the Koin compiler plugin | S | this file |
 | 71 | Should Settings be two-pane on tablets? | M | this file |
-| 72 | Google Play adaptive quality standards (April 2027) | M–L | this file |
 
 ---
 
@@ -197,36 +196,3 @@ before deciding.
   (`main/PaneTopBars.kt`), or its title and actions disappear on tablets.
 
 **Trigger:** gregory deciding it's worth doing.
-
----
-
-## 72. Google Play adaptive quality standards (April 2027)
-
-Google Play post, 2026-11-18:
-[Google Play adaptive quality standards](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards).
-Added by gregory, 2026-12-04. Applies to the `gplay` flavor's Play listing; F-Droid is unaffected.
-
-**What Play will require from April 2027** (from the post; the linked tier pages were not read yet):
-- **Tier 3, "Adaptive ready" — mandatory.** Fill the available display area with no letterboxing
-  or compatibility mode, and preserve state (scroll position, text input, media playback) across
-  rotation, fold/unfold and resizing, including multi-window. An app below this "will no longer be
-  able to publish or update on Google Play".
-- **3 foldable screenshots** on the Play listing, on top of the 2 phone ones, required for any
-  listing update. Already uploadable in Play Console (Grow > Store presence > Store listings).
-- **Target API 37** for new apps and updates, from August 2027. This app already targets 37
-  (CLAUDE.md, Platforms).
-
-**Optional, for Play badging:** Tier 2 "Adaptive optimized" (responsive multi-pane layouts,
-external keyboard/mouse/trackpad/stylus support) and Tier 1 "Adaptive differentiated" (postures,
-multi-instance, etc.). Entry 71 (Settings two-pane) is Tier 2 territory, not a Tier 3 blocker.
-
-**What to do:**
-1. Read the real checklists:
-   [Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) and
-   [Tier 2](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2).
-2. Audit the app against Tier 3 on a tablet and a foldable AVD: rotation, fold/unfold, resize and
-   multi-window on each main screen, checking scroll position and typed text survive. Not checked
-   yet.
-3. Capture the foldable screenshots (folded and unfolded) for the Play listing.
-
-**Trigger:** before April 2027. Any Play release after that date is blocked until Tier 3 passes.

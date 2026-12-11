@@ -1,0 +1,3 @@
+- Rotating, folding or resizing the window keeps your place: scroll position, typed text, dialog input and keyboard focus are kept
+- The comment bar no longer leaves an empty gap above the bottom of the screen
+- Dependency updates and internal improvements
