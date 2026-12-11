@@ -1,1 +1,4 @@
-What's new in v2.4.1
+- Rotating, folding or resizing the window keeps your place: scroll position, typed text, dialog input and keyboard focus are kept
+- The comment bar no longer leaves an empty gap above the bottom of the screen
+- F-Droid builds are reproducible again, so F-Droid gets updates again
+- Dependency updates and internal improvements
