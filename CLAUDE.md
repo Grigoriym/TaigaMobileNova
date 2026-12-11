@@ -267,7 +267,9 @@ library level in `grappim-kit-navigation` 0.1.3: `NavigationState` gained a `res
 counter that `resetTo()` bumps, and `toEntries()` wraps its per-section decoration in
 `key(resetGeneration)`, forcing Compose to discard and recreate every section's decorators (and
 therefore their `ViewModelStore`s) on a reset regardless of whether any individual key's identity
-changed. `navigate()`/`goToTopLevel()`/`goBack()` never touch it — ordinary tab-switch/back state
+changed. The counter must be saved (kit 0.1.11): unsaved, it went back to 0 on the first activity
+recreation after any `resetTo()`, including the startup one, and every entry lost its ViewModel
+and saved UI state (Tier 3 gap 2). `navigate()`/`goToTopLevel()`/`goBack()` never touch it — ordinary tab-switch/back state
 preservation is unaffected, and `goToTopLevel()` was never actually part of this bug (preserving a
 section's state across a switch is intended behavior). This app's own interim workaround —
 wrapping `MainScreen.kt`'s `MainScreenContent` body in an app-level `key(sessionGeneration)`,
@@ -276,6 +278,19 @@ now just calls `navigator.resetTo(LoginNavDestination)` directly, relying on the
 **A GUI check that force-stops the app between logins cannot catch a regression here** — a fresh
 process never had the stale instance to begin with; verification needs two logins inside one
 continuous process.
+
+**A `rememberSaveable` written from a callback that also fires during teardown gets overwritten.**
+The activity saves after `onStop`, but the Nav3 entry's `SaveableStateHolder` saves again when the
+entry is disposed, and that later value is what gets restored. `onFocusChanged(false)` fires in
+that gap. `rememberRestoreFocusModifier()` (`uikit/utils`) ignores updates below `STARTED` for this
+reason. See `docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`, gap 4.
+
+**Never pick the shell's navigation chrome in an `if` around the nav host.** Fold/unfold and
+split-screen resizes recreate the activity, and `rememberSaveable` state is restored by composition
+position, so a nav host called from two branches loses every screen's scroll and typed text.
+`MainScreen.kt` uses grappim-kit's `AdaptiveNavigationWidget` (one call, `ModalDrawer`/`Rail`/`None`)
+for this; `movableContentOf` does not survive a recreation. Background:
+`docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`, gap 1.
 
 **Two-pane list-detail (Issues) uses `ListDetailSceneStrategy` (`MainNavHost.kt`) with
 `listPane()`/`detailPane()` entry metadata. Every entry that can appear in a pane must wrap its
@@ -517,7 +532,12 @@ reports at all until `--rerun-tasks` forced re-execution (see
 into `dev` and `master`, and on pushes to `dev`, so a fix committed onto a `release/vX.Y.Z` branch
 gets built too. `code_analysis.yml` (detekt, ktlint, Android lint, `jvmTest`, Kover + Codecov,
 `:koverVerify`) runs on PRs into both. Both skip docs-only changes (`paths-ignore`).
-Neither is a required status check; nothing blocks merging a red PR but discipline.
+`r8-determinism.yml` runs only on a `release/*` → `master` PR: it reruns R8 on `fdroidRelease` ten
+times and fails if the output ever differs, since F-Droid's reproducible build breaks on an R8 flip
+([docs/issues/2026-12-10-fdroid-r8-nondeterministic.md](docs/issues/2026-12-10-fdroid-r8-nondeterministic.md)).
+R8 is pinned ahead of AGP's bundled one (`r8` in the version catalog); an AGP bump that ships a newer
+R8 means re-checking whether the pin is still needed.
+None of these is a required status check; nothing blocks merging a red PR but discipline.
 
 A `composeRules` bump can need a matching `detekt` bump: 0.6.10 is built against detekt
 2.0.0-alpha.7's API and fails on alpha.6 with a missing `Config.valueOrNull` (#513). Land them together.
@@ -721,6 +741,8 @@ entries were: move the whole section to
 paragraph appended describing what changed, and remove it from `revisit.md`.** Both files keep a
 `| # | Item | ... |` index table above their sections — update both, not just the section body, or
 the index goes stale while the section itself disappears. Confirmed 2026-09-11 closing entry 54.
+An entry gregory decides not to fix is closed the same way, with a `**Decision (date): won't fix.**`
+paragraph instead of `**Fix**` (entry 73).
 
 The test: Every changed line should trace directly to the user's request.
 
