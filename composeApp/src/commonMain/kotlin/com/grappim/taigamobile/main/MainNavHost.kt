@@ -117,6 +117,7 @@ fun MainNavHost(
         )
 
         taskNavGraph(
+            paneTopBars = paneTopBars,
             showSnackbar = showSnackbar,
             navigator = navigator
         )
@@ -138,6 +139,7 @@ fun MainNavHost(
         )
 
         scrumNavGraph(
+            paneTopBars = paneTopBars,
             navigator = navigator
         )
 

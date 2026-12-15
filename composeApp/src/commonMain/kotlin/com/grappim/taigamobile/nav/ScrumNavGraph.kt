@@ -1,5 +1,7 @@
 package com.grappim.taigamobile.nav
 
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -19,23 +21,28 @@ import com.grappim.taigamobile.feature.scrum.ui.open.ScrumOpenSprintsScreen
 import com.grappim.taigamobile.feature.sprint.ui.navigateToSprintScreen
 import com.grappim.taigamobile.feature.userstories.ui.navigateToUserStory
 import com.grappim.taigamobile.main.ListUpdateDataOnBack
+import com.grappim.taigamobile.main.PaneTopBarHost
+import com.grappim.taigamobile.main.PaneTopBars
 
-fun EntryProviderScope<NavKey>.scrumNavGraph(navigator: Navigator) {
-    entry<ScrumBacklogDestination> {
-        var updateData by remember { mutableIntStateOf(0) }
-        ResultEffect<ListUpdateDataOnBack> { updateData++ }
-        ScrumBacklogScreen(
-            updateData = updateData,
-            goToCreateUserStory = {
-                navigator.navigateToCreateTask(type = CommonTaskType.UserStory)
-            },
-            navigateToTask = { id, _, ref ->
-                navigator.navigateToUserStory(
-                    userStoryId = id,
-                    ref = ref
-                )
-            }
-        )
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+fun EntryProviderScope<NavKey>.scrumNavGraph(paneTopBars: PaneTopBars, navigator: Navigator) {
+    entry<ScrumBacklogDestination>(metadata = ListDetailSceneStrategy.listPane()) {
+        PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+            var updateData by remember { mutableIntStateOf(0) }
+            ResultEffect<ListUpdateDataOnBack> { updateData++ }
+            ScrumBacklogScreen(
+                updateData = updateData,
+                goToCreateUserStory = {
+                    navigator.navigateToCreateTask(type = CommonTaskType.UserStory)
+                },
+                navigateToTask = { id, _, ref ->
+                    navigator.navigateToUserStory(
+                        userStoryId = id,
+                        ref = ref
+                    )
+                }
+            )
+        }
     }
 
     entry<ScrumOpenSprintsDestination> {

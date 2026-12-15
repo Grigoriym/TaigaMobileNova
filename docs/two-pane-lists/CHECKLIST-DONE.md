@@ -46,3 +46,18 @@ found that a list next to a detail refreshed only once; that became step 1b, com
 one. Tablet: two panes with both bars, the story replaced the epic, both backs refreshed (title
 changed through the API each time), portrait went single-pane with the epic kept and back landed on
 the list. Phone: unchanged. Next: step 3 (Scrum backlog ↔ User story, Task details).
+
+## 3. ✅ Scrum backlog ↔ User story, Task details
+
+`ScrumNavGraph.kt`: backlog `listPane()` in `PaneTopBarHost`. `TaskNavGraph.kt`: Task details
+`detailPane()` in `PaneTopBarHost` (User story is already set up).
+
+Verify: tablet: Backlog → story → task, back twice; Kanban → story still opens full-screen.
+
+Note (2026-12-15): Done as described, plus `topBarController` keys on the Backlog and Task details
+top-bar effects (recipe item 3). The Verify line's "story → task" can't be done: User story details
+lists no tasks; Task details opens only from Sprint and Dashboard. Its two-pane check moves to
+step 4's Verify. Tablet: Backlog → story two panes with both bars; back refreshed the list twice
+(title changed through the API each time); Kanban → story and Closed sprints → Sprint 3 → task both
+full-screen with their bars; portrait went single-pane with the story kept, landscape back to two
+panes. Phone: unchanged. Next: step 4 (Open / Closed sprints ↔ Sprint).

@@ -106,7 +106,7 @@ fun TaskDetailsScreen(
     val mentionsState by viewModel.mentionsState.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = state.toolbarTitle,

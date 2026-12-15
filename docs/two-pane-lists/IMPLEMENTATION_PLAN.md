@@ -38,7 +38,7 @@ existing app rule: two panes at most, so the new screen replaces the right pane 
   (`WorkItemEdits*`) get no pane metadata, so they open full-screen like Issues' create and edit
   screens. Wiki create page hands off to the new page with `replaceCurrent()`, which lands on
   `[list, page]` and shows two panes again.
-- Task details gets `detailPane()`. It is opened from a story or sprint that is already in the right
+- Task details gets `detailPane()`. It is opened from a sprint (or Dashboard) that is already in the right
   pane, so it replaces that pane.
 - Profile gets `detailPane()` for Team. From a work-item details screen it then replaces the right
   pane as well.
@@ -123,3 +123,5 @@ a story) isn't composed at send time, so its message waits in the buffer until i
   flag set to `true` and never reset worked single-pane only because the list leaves composition
   under a detail and its `remember` starts over. Two-pane, the list stays composed, so the second
   signal changed nothing. Test a refresh twice in a row on the tablet, not once.
+- **Step 3.** User story details has no task list. Task details is reached only from Sprint and
+  Dashboard, so its right-pane behaviour is first visible in step 4 (Sprint) and step 6 (Dashboard).

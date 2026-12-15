@@ -1,5 +1,7 @@
 package com.grappim.taigamobile.nav
 
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.grappim.kit.navigation.LocalResultBus
@@ -14,53 +16,62 @@ import com.grappim.taigamobile.feature.userstories.ui.navigateToUserStory
 import com.grappim.taigamobile.feature.workitem.ui.screens.editdescription.navigateToWorkItemEditDescription
 import com.grappim.taigamobile.feature.workitem.ui.screens.edittags.navigateToWorkItemEditTags
 import com.grappim.taigamobile.feature.workitem.ui.screens.teammembers.navigateToWorkItemEditTeamMember
+import com.grappim.taigamobile.main.PaneTopBarHost
+import com.grappim.taigamobile.main.PaneTopBars
 import com.grappim.taigamobile.main.sendUpdateDataOnBack
 
-fun EntryProviderScope<NavKey>.taskNavGraph(showSnackbar: (NativeText) -> Unit, navigator: Navigator) {
-    entry<TaskDetailsNavDestination> { route ->
-        val resultBus = LocalResultBus.current
-        TaskDetailsScreen(
-            route = route,
-            showSnackbar = showSnackbar,
-            goBack = {
-                resultBus.sendUpdateDataOnBack()
-                navigator.goBack()
-            },
-            goToEditDescription = { description: String, id: Long ->
-                navigator.navigateToWorkItemEditDescription(
-                    description = description,
-                    workItemId = id,
-                    taskIdentifier = TaskIdentifier.WorkItem(CommonTaskType.Task)
-                )
-            },
-            goToEditTags = { id: Long ->
-                navigator.navigateToWorkItemEditTags(
-                    workItemId = id,
-                    taskIdentifier = TaskIdentifier.WorkItem(CommonTaskType.Task)
-                )
-            },
-            goToProfile = { creatorId ->
-                navigator.navigateToProfileScreen(creatorId)
-            },
-            goToEditAssignee = { id: Long ->
-                navigator.navigateToWorkItemEditTeamMember(
-                    workItemId = id,
-                    taskIdentifier = TaskIdentifier.WorkItem(CommonTaskType.Task)
-                )
-            },
-            goToEditWatchers = { id: Long ->
-                navigator.navigateToWorkItemEditTeamMember(
-                    workItemId = id,
-                    taskIdentifier = TaskIdentifier.WorkItem(CommonTaskType.Task)
-                )
-            },
-            goToUserStory = { id, ref ->
-                navigator.navigateToUserStory(
-                    userStoryId = id,
-                    ref = ref,
-                    replaceCurrent = true
-                )
-            }
-        )
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+fun EntryProviderScope<NavKey>.taskNavGraph(
+    paneTopBars: PaneTopBars,
+    showSnackbar: (NativeText) -> Unit,
+    navigator: Navigator
+) {
+    entry<TaskDetailsNavDestination>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+        PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+            val resultBus = LocalResultBus.current
+            TaskDetailsScreen(
+                route = route,
+                showSnackbar = showSnackbar,
+                goBack = {
+                    resultBus.sendUpdateDataOnBack()
+                    navigator.goBack()
+                },
+                goToEditDescription = { description: String, id: Long ->
+                    navigator.navigateToWorkItemEditDescription(
+                        description = description,
+                        workItemId = id,
+                        taskIdentifier = TaskIdentifier.WorkItem(CommonTaskType.Task)
+                    )
+                },
+                goToEditTags = { id: Long ->
+                    navigator.navigateToWorkItemEditTags(
+                        workItemId = id,
+                        taskIdentifier = TaskIdentifier.WorkItem(CommonTaskType.Task)
+                    )
+                },
+                goToProfile = { creatorId ->
+                    navigator.navigateToProfileScreen(creatorId)
+                },
+                goToEditAssignee = { id: Long ->
+                    navigator.navigateToWorkItemEditTeamMember(
+                        workItemId = id,
+                        taskIdentifier = TaskIdentifier.WorkItem(CommonTaskType.Task)
+                    )
+                },
+                goToEditWatchers = { id: Long ->
+                    navigator.navigateToWorkItemEditTeamMember(
+                        workItemId = id,
+                        taskIdentifier = TaskIdentifier.WorkItem(CommonTaskType.Task)
+                    )
+                },
+                goToUserStory = { id, ref ->
+                    navigator.navigateToUserStory(
+                        userStoryId = id,
+                        ref = ref,
+                        replaceCurrent = true
+                    )
+                }
+            )
+        }
     }
 }

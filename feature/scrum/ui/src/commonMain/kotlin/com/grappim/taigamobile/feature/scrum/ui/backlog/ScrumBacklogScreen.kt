@@ -62,7 +62,7 @@ fun ScrumBacklogScreen(
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.canAddUserStory, isOffline) {
+    LaunchedEffect(topBarController, state.canAddUserStory, isOffline) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.backlog),
