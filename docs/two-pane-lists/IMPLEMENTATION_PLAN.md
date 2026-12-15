@@ -1,0 +1,108 @@
+# Two-pane list-detail for the remaining lists — implementation plan
+
+**Started:** 2026-12-15. Steps: [CHECKLIST.md](CHECKLIST.md). Supersedes `docs/revisit.md` entry 71
+(Settings two-pane), which this initiative closes.
+
+## Goal
+
+On a tablet, foldable or wide desktop window, every list screen that opens an item shows the list
+on the left and the item on the right, the way Issues already does. Phones and compact-height
+windows stay single-pane, which `listDetailPaneDirective()` (`main/MainNavHost.kt`) already
+handles for every entry.
+
+**Guidance.** Android's list-detail page allows this for secondary screens too: *"List-detail can
+also be used for less critical paths such as dividing app preferences into a list of categories
+with the preferences for each category in the detail pane."*
+([list-detail](https://developer.android.com/develop/ui/compose/layouts/adaptive/list-detail)).
+Play's Tier 2 list says *"Create multi-pane layouts (where appropriate)"* and names no screens.
+No official page says how a detail that opens a further detail should behave. That choice is the
+existing app rule: two panes at most, so the new screen replaces the right pane (gregory,
+2026-11-24, CLAUDE.md two-pane section). Tier 2 is optional; this is not a Play requirement.
+
+## Screen decisions (gregory, 2026-12-15)
+
+| List (left pane, `listPane()`) | Item (right pane, `detailPane()`) | Decision |
+|---|---|---|
+| Issues | Issue details | Done in November (reference implementation) |
+| Epics | Epic details | Two panes |
+| Scrum backlog | User story details (already `detailPane()`) | Two panes |
+| Open sprints, Closed sprints | Sprint | Two panes. A story/task opened inside the sprint replaces the right pane |
+| Wiki pages, Wiki links (bookmarks) | Wiki page | Two panes |
+| Dashboard | Issue / story / task / epic details | Two panes |
+| Team | Profile | Two panes |
+| Settings | About, Interface, User, Attributes, Project details, Modules, Trusted certificates, Custom headers, and Attributes' children (Tags, Project values menu, Project values) | Two panes |
+| Kanban | — | **Stays full-screen.** The board needs the width more than a list does |
+
+**Defaults that need no decision, following what Issues already does:**
+- Create screens (`CreateTaskNavDestination`, Wiki create page/link) and the work-item edit screens
+  (`WorkItemEdits*`) get no pane metadata, so they open full-screen like Issues' create and edit
+  screens. Wiki create page hands off to the new page with `replaceCurrent()`, which lands on
+  `[list, page]` and shows two panes again.
+- Task details gets `detailPane()`. It is opened from a story or sprint that is already in the right
+  pane, so it replaces that pane.
+- Profile gets `detailPane()` for Team. From a work-item details screen it then replaces the right
+  pane as well.
+- A detail screen marked `detailPane()` with no `listPane()` entry below it (e.g. a story opened from
+  Kanban) shows single-pane, which is what `UserStoryDetails` already does today from Kanban.
+- No "selected row" highlight in the list. Issues doesn't have one either. Revisit if it's missed
+  once more lists are two-pane.
+
+## Per-screen recipe (from Issues, `nav/IssueNavGraph.kt`)
+
+1. Add `metadata = ListDetailSceneStrategy.listPane()` / `.detailPane()` to the `entry<…>`.
+2. Wrap the entry's content in `PaneTopBarHost(paneTopBars, defaultGoBack = { navigator.goBack() })`.
+   Without it the screen's title and actions go to the hidden shell bar and vanish on tablets. The
+   graph function takes `paneTopBars: PaneTopBars` as a parameter (see `issueNavGraph`). Entries that
+   live in `MainNavHost.kt` itself (Dashboard, Team, Sprint, Profile) need the same.
+3. Make sure the screen's top-bar `LaunchedEffect` is keyed on `topBarController`
+   (`IssuesScreen.kt:67`): a live window resize moves the screen into a pane without restarting its
+   effects.
+4. A screen whose own `goBack` does more than `navigator.goBack()` must pass
+   `NavigationIconConfig.Back(onBackClick = { goBack() })` (CLAUDE.md, Navigation Pattern).
+5. Check the refresh signal (next section).
+
+## The refresh-signal problem (step 1)
+
+`ResultBus` (grappim-kit-navigation) keeps one buffered `Channel` per key. Each message goes to
+**one** collector. Nearly every screen uses the single shared key `UpdateDataOnBack`
+(`MainNavHost.kt`): lists listen on it, detail screens listen on it, and detail screens send it from
+their `goBack`.
+
+Single-pane, only one listener is composed at a time, so this works. Two-pane, the list stays
+composed next to the detail. Example: Open sprints (list) → Sprint (detail) → User story (replaces
+Sprint in the right pane) → back. `UserStoryDetails` sends `UpdateDataOnBack` to refresh the
+Sprint, but Sprint isn't composed; Open sprints is, and takes the message. The Sprint comes back
+stale and the sprints list reloads for nothing. The same happens for Epics → Epic → User story,
+Dashboard → Issue → User story, and Backlog → Story → Task.
+
+Issues avoided this with its own key, `IssueListUpdateDataOnBack` (`IssueNavGraph.kt:35`), sent only
+by Issue details. That doesn't scale as-is: User story and Task details are opened from several
+lists *and* from other details, and don't know which one is below them.
+
+**Options for step 1** (pick one, record it here):
+- **A. Two keys: one for lists, one for details.** Lists listen on a new `ListUpdateDataOnBack`,
+  details keep `UpdateDataOnBack`, and every detail's `goBack` sends both. Only one list can be
+  composed at a time, so there is no race. Cost: a send with no listener stays buffered and is
+  delivered to the next screen of that kind that opens, so one redundant reload. That already
+  happens today with `IssueListUpdateDataOnBack` when Issue details is opened from Dashboard.
+- **B. Send to whatever is below.** The `goBack` lambda looks at the entry under the current one in
+  the back stack and sends the key that screen listens on. Exact, with no leftover messages, but it
+  needs read access to the back stack from the nav graphs, and every graph must know every other
+  graph's key.
+
+A is favored: a mechanical change, no new API, and its failure mode is an extra reload, not stale
+data. `IssueListUpdateDataOnBack` folds into the shared list key.
+
+## Verification (every step)
+
+- `./gradlew jvmTest ktlintCheck` (full run, per CLAUDE.md), plus `:composeApp:detekt` when nav
+  files change.
+- Emulator, per the **emulator-testing** skill and `docs/EMULATOR_TESTING.md`: the step's screens
+  on the tablet AVD (two panes, both top bars with their actions, back from the detail, refresh
+  after editing an item), then on the phone AVD (unchanged single-pane).
+- Resize/rotate once with the detail open: state is kept (Tier 3 must not regress;
+  `docs/play-adaptive-quality/`).
+
+## Step notes
+
+(Filled in as steps land.)

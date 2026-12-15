@@ -22,7 +22,7 @@ now that the table below covers everything left.
 | 52 | No way for a user to send debug logs when filing a bug report | M–L | this file |
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
 | 70 | Kotlin 2.5.0 blocked by the Koin compiler plugin | S | this file |
-| 71 | Should Settings be two-pane on tablets? | M | this file |
+| 71 | Should Settings be two-pane on tablets? | M | [two-pane-lists](two-pane-lists/CHECKLIST.md) step 8 |
 
 ---
 
@@ -195,4 +195,5 @@ before deciding.
 - Every entry that can appear in a pane must wrap its content in `PaneTopBarHost`
   (`main/PaneTopBars.kt`), or its title and actions disappear on tablets.
 
-**Trigger:** gregory deciding it's worth doing.
+**Decision (2026-12-15):** yes, together with every other list screen except Kanban. Planned in
+[docs/two-pane-lists/](two-pane-lists/CHECKLIST.md); step 8 does Settings and closes this entry.
