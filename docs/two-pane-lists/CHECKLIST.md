@@ -1,18 +1,11 @@
 # Two-pane list-detail for the remaining lists — checklist
 
-**Progress:** 1 / 9 (+ 1b) · **Current step:** 2
+**Progress:** 2 / 9 (+ 1b) · **Current step:** 3
 
 Plan, screen decisions and rationale: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). All steps
 go into **one PR** (`feature/two-pane-lists` → `dev`), one commit per step (gregory, 2026-12-15).
 Finished steps move to `CHECKLIST-DONE.md`. Every step's Verify includes the plan's
 "Verification (every step)" section.
-
-## 2. Epics ↔ Epic details
-
-`EpicNavGraph.kt`: Epics `listPane()`, Epic details `detailPane()`, both in `PaneTopBarHost`.
-
-Verify: tablet: Epics → epic (two panes, both bars), → linked user story (replaces the right pane),
-back twice.
 
 ## 3. Scrum backlog ↔ User story, Task details
 

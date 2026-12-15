@@ -32,3 +32,17 @@ both edits.
 Note (2026-12-15): Found on the tablet in step 2: Epics refreshed after the first back, not the
 second. Issues (two-pane since November) had the same bug on `dev`. The verify passed on Issues
 with both edits shown. Next: step 2 (Epics ↔ Epic details).
+
+## 2. ✅ Epics ↔ Epic details
+
+`EpicNavGraph.kt`: Epics `listPane()`, Epic details `detailPane()`, both in `PaneTopBarHost`.
+
+Verify: tablet: Epics → epic (two panes, both bars), → linked user story (replaces the right pane),
+back twice.
+
+Note (2026-12-15): Done as described. Both screens' top-bar `LaunchedEffect`s were keyed on
+`Unit`/state only, so they also got `topBarController` as a key (recipe item 3). The tablet check
+found that a list next to a detail refreshed only once; that became step 1b, committed before this
+one. Tablet: two panes with both bars, the story replaced the epic, both backs refreshed (title
+changed through the API each time), portrait went single-pane with the epic kept and back landed on
+the list. Phone: unchanged. Next: step 3 (Scrum backlog ↔ User story, Task details).

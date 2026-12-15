@@ -107,7 +107,7 @@ a story) isn't composed at send time, so its message waits in the buffer until i
   files change.
 - Emulator, per the **emulator-testing** skill and `docs/EMULATOR_TESTING.md`: the step's screens
   on the tablet AVD (two panes, both top bars with their actions, back from the detail, refresh
-  after editing an item), then on the phone AVD (unchanged single-pane).
+  after editing an item, twice in a row from the same list), then on the phone AVD (unchanged single-pane).
 - Resize/rotate once with the detail open: state is kept (Tier 3 must not regress;
   `docs/play-adaptive-quality/`).
 

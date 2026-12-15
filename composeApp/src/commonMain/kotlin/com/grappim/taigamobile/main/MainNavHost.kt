@@ -127,6 +127,7 @@ fun MainNavHost(
         )
 
         epicNavGraph(
+            paneTopBars = paneTopBars,
             showSnackbar = showSnackbar,
             navigator = navigator
         )

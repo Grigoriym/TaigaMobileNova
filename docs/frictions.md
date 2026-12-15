@@ -154,3 +154,4 @@ deleted — see `finalize`.
 - 2026-12-15: `ui.py tap "#10 mobile US 468"` found 0 nodes because the row's text had a trailing space; fixed in `ui.py` (agentic-grappim fbce970), which now strips whitespace before comparing.
 - 2026-12-15: a scratch API-patch helper read the item's `version` before a PATCH and hit `KeyError` on `/milestones`, which has no `version` field; recorded in `docs/EMULATOR_TESTING.md`.
 - 2026-12-15: system back was tried as a control for "the refresh comes from the signal", but every details screen routes system back through its own `goBack`, so it sent the signal too; an A/B against a `dev` build in a worktree was the working control.
+- 2026-12-15: on the tablet login screen `ui.py tap "Password"` found 0 nodes because the open keyboard pushed the field out of the dump; `KEYCODE_TAB` from the login field (as the skill says) worked.

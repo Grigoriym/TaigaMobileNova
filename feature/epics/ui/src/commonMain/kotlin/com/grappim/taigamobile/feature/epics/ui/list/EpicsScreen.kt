@@ -63,7 +63,7 @@ fun EpicsScreen(
     val epics = viewModel.epics.collectAsLazyPagingItems()
     val query by viewModel.searchQuery.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.canAddEpic, isOffline) {
+    LaunchedEffect(topBarController, state.canAddEpic, isOffline) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.epics),
