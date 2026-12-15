@@ -1,5 +1,9 @@
 # F-Droid build failure: Crashlytics/Google Services plugins break scanning and reproducibility
 
+> This doc covers the v2.1.3 Firebase-plugin failure (fixed in versionCode 43). The later 2.3.0/2.4.0
+> failure was R8 nondeterminism: see
+> [../issues/2026-12-10-fdroid-r8-nondeterministic.md](../issues/2026-12-10-fdroid-r8-nondeterministic.md).
+
 ## Context
 
 `com.grappim.taigamobile.fdroid` on F-Droid (metadata in the `fdroid/fdroiddata`
