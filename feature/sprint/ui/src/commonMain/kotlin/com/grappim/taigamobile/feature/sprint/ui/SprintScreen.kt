@@ -65,7 +65,7 @@ fun SprintScreen(
     val sprintDialogState by viewModel.sprintDialogState.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.sprintToolbarTitle, state.sprintToolbarSubtitle) {
+    LaunchedEffect(topBarController, state.sprintToolbarTitle, state.sprintToolbarSubtitle) {
         topBarController.update(
             TopBarConfig(
                 title = state.sprintToolbarTitle,

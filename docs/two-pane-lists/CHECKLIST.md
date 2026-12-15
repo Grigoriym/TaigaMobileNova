@@ -1,21 +1,11 @@
 # Two-pane list-detail for the remaining lists — checklist
 
-**Progress:** 3 / 9 (+ 1b) · **Current step:** 4
+**Progress:** 4 / 9 (+ 1b) · **Current step:** 5
 
 Plan, screen decisions and rationale: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). All steps
 go into **one PR** (`feature/two-pane-lists` → `dev`), one commit per step (gregory, 2026-12-15).
 Finished steps move to `CHECKLIST-DONE.md`. Every step's Verify includes the plan's
 "Verification (every step)" section.
-
-## 4. Open / Closed sprints ↔ Sprint
-
-`ScrumNavGraph.kt`: both sprint lists `listPane()`. `MainNavHost.kt`: `SprintNavDestination`
-`detailPane()`. All in `PaneTopBarHost`.
-
-Verify: tablet: Open sprints → sprint → story (replaces the sprint) → back: the sprint shows the
-edit. Same from Closed sprints. Sprint → task: the task replaces the sprint in the right pane, with
-its own bar (the first time Task details shows as a detail pane; step 3 could only check it
-full-screen).
 
 ## 5. Wiki pages / links ↔ Wiki page
 

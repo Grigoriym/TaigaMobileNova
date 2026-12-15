@@ -26,7 +26,7 @@ fun ScrumClosedSprintsScreen(
     val topBarController = LocalTopBarConfig.current
     val closedSprints = viewModel.closedSprints.collectAsLazyPagingItems()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.closed_sprints),

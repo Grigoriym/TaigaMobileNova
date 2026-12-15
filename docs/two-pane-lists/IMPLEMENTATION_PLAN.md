@@ -125,3 +125,6 @@ a story) isn't composed at send time, so its message waits in the buffer until i
   signal changed nothing. Test a refresh twice in a row on the tablet, not once.
 - **Step 3.** User story details has no task list. Task details is reached only from Sprint and
   Dashboard, so its right-pane behaviour is first visible in step 4 (Sprint) and step 6 (Dashboard).
+- **Step 4.** Task details as a right pane works: from a sprint it replaces the sprint, and its
+  back refreshes the sprint underneath. On the sprint board a task card sits in its status column,
+  often off screen to the right; swipe the board sideways to reach it.

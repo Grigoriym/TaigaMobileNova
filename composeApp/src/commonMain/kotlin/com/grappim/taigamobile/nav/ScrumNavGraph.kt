@@ -45,25 +45,29 @@ fun EntryProviderScope<NavKey>.scrumNavGraph(paneTopBars: PaneTopBars, navigator
         }
     }
 
-    entry<ScrumOpenSprintsDestination> {
-        var updateData by remember { mutableIntStateOf(0) }
-        ResultEffect<ListUpdateDataOnBack> { updateData++ }
-        ScrumOpenSprintsScreen(
-            updateData = updateData,
-            goToSprint = { sprint ->
-                navigator.navigateToSprintScreen(sprint.id)
-            }
-        )
+    entry<ScrumOpenSprintsDestination>(metadata = ListDetailSceneStrategy.listPane()) {
+        PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+            var updateData by remember { mutableIntStateOf(0) }
+            ResultEffect<ListUpdateDataOnBack> { updateData++ }
+            ScrumOpenSprintsScreen(
+                updateData = updateData,
+                goToSprint = { sprint ->
+                    navigator.navigateToSprintScreen(sprint.id)
+                }
+            )
+        }
     }
 
-    entry<ScrumClosedSprintsDestination> {
-        var updateData by remember { mutableIntStateOf(0) }
-        ResultEffect<ListUpdateDataOnBack> { updateData++ }
-        ScrumClosedSprintsScreen(
-            updateData = updateData,
-            goToSprint = { sprint ->
-                navigator.navigateToSprintScreen(sprint.id)
-            }
-        )
+    entry<ScrumClosedSprintsDestination>(metadata = ListDetailSceneStrategy.listPane()) {
+        PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+            var updateData by remember { mutableIntStateOf(0) }
+            ResultEffect<ListUpdateDataOnBack> { updateData++ }
+            ScrumClosedSprintsScreen(
+                updateData = updateData,
+                goToSprint = { sprint ->
+                    navigator.navigateToSprintScreen(sprint.id)
+                }
+            )
+        }
     }
 }

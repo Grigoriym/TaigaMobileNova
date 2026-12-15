@@ -37,7 +37,7 @@ fun ScrumOpenSprintsScreen(
     val sprintDialogState by viewModel.sprintDialogState.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.canAddSprint, isOffline) {
+    LaunchedEffect(topBarController, state.canAddSprint, isOffline) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.open_sprints),

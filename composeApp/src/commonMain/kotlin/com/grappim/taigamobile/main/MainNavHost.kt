@@ -8,6 +8,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -228,29 +229,31 @@ fun MainNavHost(
             )
         }
 
-        entry<SprintNavDestination> { route ->
-            var updateData by remember { mutableIntStateOf(0) }
-            ResultEffect<UpdateDataOnBack> { updateData++ }
-            val resultBus = LocalResultBus.current
-            SprintScreen(
-                route = route,
-                updateData = updateData,
-                showSnackbar = showSnackbar,
-                goBack = {
-                    resultBus.sendUpdateDataOnBack()
-                    navigator.goBack()
-                },
-                goToTaskScreen = { id, type, ref ->
-                    navigator.navigate(id, type, ref)
-                },
-                goToCreateTask = { type, parentId, sprintId ->
-                    navigator.navigateToCreateTask(
-                        type = type,
-                        parentId = parentId,
-                        sprintId = sprintId
-                    )
-                }
-            )
+        entry<SprintNavDestination>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+            PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+                var updateData by remember { mutableIntStateOf(0) }
+                ResultEffect<UpdateDataOnBack> { updateData++ }
+                val resultBus = LocalResultBus.current
+                SprintScreen(
+                    route = route,
+                    updateData = updateData,
+                    showSnackbar = showSnackbar,
+                    goBack = {
+                        resultBus.sendUpdateDataOnBack()
+                        navigator.goBack()
+                    },
+                    goToTaskScreen = { id, type, ref ->
+                        navigator.navigate(id, type, ref)
+                    },
+                    goToCreateTask = { type, parentId, sprintId ->
+                        navigator.navigateToCreateTask(
+                            type = type,
+                            parentId = parentId,
+                            sprintId = sprintId
+                        )
+                    }
+                )
+            }
         }
 
         entry<ProfileNavDestination> { route ->

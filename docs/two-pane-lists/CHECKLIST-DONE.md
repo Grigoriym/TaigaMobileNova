@@ -61,3 +61,22 @@ step 4's Verify. Tablet: Backlog → story two panes with both bars; back refres
 (title changed through the API each time); Kanban → story and Closed sprints → Sprint 3 → task both
 full-screen with their bars; portrait went single-pane with the story kept, landscape back to two
 panes. Phone: unchanged. Next: step 4 (Open / Closed sprints ↔ Sprint).
+
+## 4. ✅ Open / Closed sprints ↔ Sprint
+
+`ScrumNavGraph.kt`: both sprint lists `listPane()`. `MainNavHost.kt`: `SprintNavDestination`
+`detailPane()`. All in `PaneTopBarHost`.
+
+Verify: tablet: Open sprints → sprint → story (replaces the sprint) → back: the sprint shows the
+edit. Same from Closed sprints. Sprint → task: the task replaces the sprint in the right pane, with
+its own bar (the first time Task details shows as a detail pane; step 3 could only check it
+full-screen).
+
+Note (2026-12-15): Done as described, plus `topBarController` keys on the Open sprints, Closed
+sprints and Sprint top-bar effects (recipe item 3). Tablet: Open sprints → Sprint 1 two panes with
+both bars; Sprint → story → back showed the story's new title (changed through the API), twice,
+once by the top-bar arrow and once by system back; back from the Sprint refreshed the list with the
+sprint's new name, twice. Closed sprints → Sprint 3 → task: the task replaced the sprint in the right
+pane with its own bar, and back showed the task's edit on the sprint board. Story open in portrait
+went single-pane with the story kept; back landed on the refreshed Sprint. Phone: unchanged
+single-pane. Next: step 5 (Wiki pages / links ↔ Wiki page).
