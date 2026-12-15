@@ -1,0 +1,52 @@
+name: R8 determinism
+
+# F-Droid rebuilds the fdroid release and ships it only if it matches our GitHub release APK byte for
+# byte. R8 has produced different dex from identical inputs
+# (docs/issues/2026-12-10-fdroid-r8-nondeterministic.md), which is random per run, so this re-runs R8
+# several times on the release PR and fails if any run differs.
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches:
+      - master
+
+concurrency:
+  group: r8-determinism-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  r8-determinism:
+    if: startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-latest
+    env:
+      RUNS: 10
+      DEX: androidApp/build/intermediates/dex/fdroidRelease/minifyFdroidReleaseWithR8/classes.dex
+
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+
+      - name: Setup Android Environment
+        uses: ./.github/actions/android-setup-composite-action
+
+      - name: Run R8 on fdroidRelease repeatedly
+        run: |
+          ./gradlew :androidApp:minifyFdroidReleaseWithR8
+          for i in $(seq 1 "$RUNS"); do
+            if [ "$i" -gt 1 ]; then
+              ./gradlew :androidApp:minifyFdroidReleaseWithR8 --rerun -q
+            fi
+            id=$(grep -ao '"pg-map-id":"[0-9a-f]*"' "$DEX" | head -1)
+            echo "run $i: $id"
+            echo "$id" >> map-ids.txt
+          done
+          distinct=$(sort -u map-ids.txt | wc -l)
+          if [ "$distinct" -ne 1 ]; then
+            echo "::error::R8 produced $distinct different outputs in $RUNS runs; F-Droid's reproducible build will fail at random. See docs/issues/2026-12-10-fdroid-r8-nondeterministic.md."
+            sort map-ids.txt | uniq -c
+            exit 1
+          fi
+          echo "R8 output identical across $RUNS runs."
