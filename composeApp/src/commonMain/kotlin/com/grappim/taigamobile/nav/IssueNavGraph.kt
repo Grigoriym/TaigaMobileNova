@@ -3,7 +3,7 @@ package com.grappim.taigamobile.nav
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.EntryProviderScope
@@ -40,8 +40,8 @@ fun EntryProviderScope<NavKey>.issueNavGraph(
 ) {
     entry<IssuesNavDestination>(metadata = ListDetailSceneStrategy.listPane()) {
         PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
-            var updateData by remember { mutableStateOf(false) }
-            ResultEffect<ListUpdateDataOnBack> { updateData = true }
+            var updateData by remember { mutableIntStateOf(0) }
+            ResultEffect<ListUpdateDataOnBack> { updateData++ }
             IssuesScreen(
                 showSnackbar = showSnackbar,
                 goToCreateIssue = {
@@ -60,8 +60,8 @@ fun EntryProviderScope<NavKey>.issueNavGraph(
 
     entry<IssueDetailsNavDestination>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
         PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
-            var updateData by remember { mutableStateOf(false) }
-            ResultEffect<UpdateDataOnBack> { updateData = true }
+            var updateData by remember { mutableIntStateOf(0) }
+            ResultEffect<UpdateDataOnBack> { updateData++ }
             val resultBus = LocalResultBus.current
             IssueDetailsScreen(
                 route = route,

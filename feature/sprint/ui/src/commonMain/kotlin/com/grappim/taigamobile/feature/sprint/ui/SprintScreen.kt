@@ -57,7 +57,7 @@ fun SprintScreen(
     goBack: () -> Unit,
     goToTaskScreen: (Long, CommonTaskType, Long) -> Unit,
     goToCreateTask: (CommonTaskType, Long?, Long) -> Unit,
-    updateData: Boolean = false,
+    updateData: Int = 0,
     viewModel: SprintViewModel = koinViewModel { parametersOf(route) }
 ) {
     val topBarController = LocalTopBarConfig.current
@@ -100,7 +100,7 @@ fun SprintScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             state.onRefresh()
         }
     }

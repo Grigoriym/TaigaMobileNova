@@ -18,3 +18,17 @@ The phone check found a bug already on `dev`: a details screen that listens on t
 A/B on the same AVD: `dev` left the Epics list stale, this step refreshed it. Every screen in the
 Verify line, plus Issues, showed a title changed on the server while the details screen was open.
 Next: step 2 (Epics ↔ Epic details).
+
+## 1b. ✅ Refresh signal: a counter, not a flag
+
+Added during step 2 (gregory, 2026-12-15). Every screen's `updateData: Boolean` becomes an `Int`
+that the nav graph increments on each `ResultEffect`; the screen refreshes when it changes and is
+above 0. A list that stays composed next to a detail otherwise refreshes only once, because its
+flag never goes back to `false`.
+
+Verify: tablet: Issues → issue → change it through the API → back, twice in a row; the list shows
+both edits.
+
+Note (2026-12-15): Found on the tablet in step 2: Epics refreshed after the first back, not the
+second. Issues (two-pane since November) had the same bug on `dev`. The verify passed on Issues
+with both edits shown. Next: step 2 (Epics ↔ Epic details).

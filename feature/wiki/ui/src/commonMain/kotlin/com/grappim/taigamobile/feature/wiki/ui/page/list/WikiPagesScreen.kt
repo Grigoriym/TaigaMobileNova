@@ -33,7 +33,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun WikiPagesScreen(
     showSnackbar: (NativeText) -> Unit,
-    updateData: Boolean,
+    updateData: Int,
     goToWikiCreatePage: () -> Unit,
     goToWikiPage: (slug: String, id: Long) -> Unit,
     viewModel: WikiPagesViewModel = koinViewModel()
@@ -65,7 +65,7 @@ fun WikiPagesScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             state.refresh()
         }
     }

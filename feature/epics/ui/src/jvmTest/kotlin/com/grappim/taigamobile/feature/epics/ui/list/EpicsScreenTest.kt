@@ -76,7 +76,7 @@ class EpicsScreenTest {
                         showSnackbar = {},
                         goToCreateEpic = {},
                         goToEpic = { _, _, _ -> },
-                        updateData = false,
+                        updateData = 0,
                         viewModel = viewModel
                     )
                 }

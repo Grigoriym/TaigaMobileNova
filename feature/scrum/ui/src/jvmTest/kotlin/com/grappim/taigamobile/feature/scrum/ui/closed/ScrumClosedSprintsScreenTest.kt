@@ -46,7 +46,7 @@ class ScrumClosedSprintsScreenTest {
             CompositionLocalProvider(LocalTopBarConfig provides TopBarController()) {
                 TaigaMobilePreviewTheme {
                     ScrumClosedSprintsScreen(
-                        updateData = false,
+                        updateData = 0,
                         goToSprint = {},
                         viewModel = viewModel
                     )

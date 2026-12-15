@@ -50,7 +50,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ScrumBacklogScreen(
-    updateData: Boolean,
+    updateData: Int,
     goToCreateUserStory: () -> Unit,
     navigateToTask: (id: Long, type: CommonTaskType, ref: Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -90,7 +90,7 @@ fun ScrumBacklogScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             stories.refresh()
         }
     }

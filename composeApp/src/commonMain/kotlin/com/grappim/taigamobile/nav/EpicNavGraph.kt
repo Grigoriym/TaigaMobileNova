@@ -1,7 +1,7 @@
 package com.grappim.taigamobile.nav
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.EntryProviderScope
@@ -29,8 +29,8 @@ import com.grappim.taigamobile.main.sendUpdateDataOnBack
 
 fun EntryProviderScope<NavKey>.epicNavGraph(showSnackbar: (NativeText) -> Unit, navigator: Navigator) {
     entry<EpicsNavDestination> {
-        var updateData by remember { mutableStateOf(false) }
-        ResultEffect<ListUpdateDataOnBack> { updateData = true }
+        var updateData by remember { mutableIntStateOf(0) }
+        ResultEffect<ListUpdateDataOnBack> { updateData++ }
         EpicsScreen(
             showSnackbar = showSnackbar,
             goToCreateEpic = {
@@ -47,8 +47,8 @@ fun EntryProviderScope<NavKey>.epicNavGraph(showSnackbar: (NativeText) -> Unit, 
     }
 
     entry<EpicDetailsNavDestination> { route ->
-        var updateData by remember { mutableStateOf(false) }
-        ResultEffect<UpdateDataOnBack> { updateData = true }
+        var updateData by remember { mutableIntStateOf(0) }
+        ResultEffect<UpdateDataOnBack> { updateData++ }
         val resultBus = LocalResultBus.current
         EpicDetailsScreen(
             route = route,

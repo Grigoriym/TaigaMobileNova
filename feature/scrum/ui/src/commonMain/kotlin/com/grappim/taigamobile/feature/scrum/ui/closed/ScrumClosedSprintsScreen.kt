@@ -18,7 +18,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ScrumClosedSprintsScreen(
-    updateData: Boolean,
+    updateData: Int,
     goToSprint: (Sprint) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ScrumClosedSprintsViewModel = koinViewModel()
@@ -39,7 +39,7 @@ fun ScrumClosedSprintsScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             closedSprints.refresh()
         }
     }

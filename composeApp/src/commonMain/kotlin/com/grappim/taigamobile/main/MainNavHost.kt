@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -207,8 +207,8 @@ fun MainNavHost(
         }
 
         entry<KanbanNavDestination> {
-            var updateData by remember { mutableStateOf(false) }
-            ResultEffect<ListUpdateDataOnBack> { updateData = true }
+            var updateData by remember { mutableIntStateOf(0) }
+            ResultEffect<ListUpdateDataOnBack> { updateData++ }
             KanbanScreen(
                 updateData = updateData,
                 showSnackbar = showSnackbar,
@@ -226,8 +226,8 @@ fun MainNavHost(
         }
 
         entry<SprintNavDestination> { route ->
-            var updateData by remember { mutableStateOf(false) }
-            ResultEffect<UpdateDataOnBack> { updateData = true }
+            var updateData by remember { mutableIntStateOf(0) }
+            ResultEffect<UpdateDataOnBack> { updateData++ }
             val resultBus = LocalResultBus.current
             SprintScreen(
                 route = route,

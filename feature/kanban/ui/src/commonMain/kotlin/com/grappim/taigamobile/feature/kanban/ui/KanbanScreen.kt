@@ -54,7 +54,7 @@ fun KanbanScreen(
     showSnackbar: (NativeText) -> Unit,
     goToTask: (Long, CommonTaskType, Long) -> Unit,
     goToCreateTask: (CommonTaskType, Long, Long?) -> Unit,
-    updateData: Boolean = false,
+    updateData: Int = 0,
     viewModel: KanbanViewModel = koinViewModel()
 ) {
     val topBarController = LocalTopBarConfig.current
@@ -80,7 +80,7 @@ fun KanbanScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             state.onRefresh()
         }
     }

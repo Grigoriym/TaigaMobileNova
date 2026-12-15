@@ -1,7 +1,7 @@
 package com.grappim.taigamobile.nav
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.EntryProviderScope
@@ -75,8 +75,8 @@ fun EntryProviderScope<NavKey>.wikiNavGraph(showSnackbar: (NativeText) -> Unit, 
     }
 
     entry<WikiPagesNavDestination> {
-        var updateData by remember { mutableStateOf(false) }
-        ResultEffect<ListUpdateDataOnBack> { updateData = true }
+        var updateData by remember { mutableIntStateOf(0) }
+        ResultEffect<ListUpdateDataOnBack> { updateData++ }
         WikiPagesScreen(
             showSnackbar = showSnackbar,
             updateData = updateData,
@@ -90,8 +90,8 @@ fun EntryProviderScope<NavKey>.wikiNavGraph(showSnackbar: (NativeText) -> Unit, 
     }
 
     entry<WikiLinksNavDestination> {
-        var updateData by remember { mutableStateOf(false) }
-        ResultEffect<ListUpdateDataOnBack> { updateData = true }
+        var updateData by remember { mutableIntStateOf(0) }
+        ResultEffect<ListUpdateDataOnBack> { updateData++ }
         WikiBookmarksScreen(
             showSnackbar = showSnackbar,
             updateData = updateData,

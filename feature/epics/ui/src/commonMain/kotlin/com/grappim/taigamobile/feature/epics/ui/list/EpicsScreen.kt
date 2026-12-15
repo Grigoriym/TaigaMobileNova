@@ -54,7 +54,7 @@ fun EpicsScreen(
     showSnackbar: (NativeText) -> Unit,
     goToCreateEpic: () -> Unit,
     goToEpic: (Long, CommonTaskType, Long) -> Unit,
-    updateData: Boolean,
+    updateData: Int,
     viewModel: EpicsViewModel = koinViewModel()
 ) {
     val topBarController = LocalTopBarConfig.current
@@ -99,7 +99,7 @@ fun EpicsScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             epics.refresh()
         }
     }

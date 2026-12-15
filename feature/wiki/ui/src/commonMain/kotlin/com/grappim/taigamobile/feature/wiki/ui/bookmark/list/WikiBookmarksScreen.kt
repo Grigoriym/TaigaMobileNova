@@ -34,7 +34,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun WikiBookmarksScreen(
     showSnackbar: (NativeText) -> Unit,
-    updateData: Boolean,
+    updateData: Int,
     goToWikiCreateBookmark: () -> Unit,
     goToWikiPage: (slug: String, id: Long) -> Unit,
     viewModel: WikiBookmarksViewModel = koinViewModel()
@@ -66,7 +66,7 @@ fun WikiBookmarksScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             state.refresh()
         }
     }

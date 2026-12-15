@@ -85,7 +85,7 @@ fun EpicDetailsScreen(
     goToEditAssignee: (id: Long) -> Unit,
     goToEditWatchers: (id: Long) -> Unit,
     goToUserStory: (id: Long, type: CommonTaskType, ref: Long) -> Unit,
-    updateData: Boolean = false,
+    updateData: Int = 0,
     viewModel: EpicDetailsViewModel = koinViewModel { parametersOf(route) }
 ) {
     val topBarController = LocalTopBarConfig.current
@@ -129,7 +129,7 @@ fun EpicDetailsScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             state.retryLoadEpic()
         }
     }

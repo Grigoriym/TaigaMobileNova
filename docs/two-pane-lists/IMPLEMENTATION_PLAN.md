@@ -119,3 +119,7 @@ a story) isn't composed at send time, so its message waits in the buffer until i
   and Profile listen on neither; steps 6–7 decide whether they need to. To verify a refresh on
   device, change the item's title through the REST API while its details screen is open, then go
   back: the list shows the new title only if the signal arrived.
+- **Step 1b.** The signal a screen receives is a counter (`updateData: Int`), not a `Boolean`. A
+  flag set to `true` and never reset worked single-pane only because the list leaves composition
+  under a detail and its `remember` starts over. Two-pane, the list stays composed, so the second
+  signal changed nothing. Test a refresh twice in a row on the tablet, not once.

@@ -1,7 +1,7 @@
 package com.grappim.taigamobile.nav
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.EntryProviderScope
@@ -22,8 +22,8 @@ import com.grappim.taigamobile.main.ListUpdateDataOnBack
 
 fun EntryProviderScope<NavKey>.scrumNavGraph(navigator: Navigator) {
     entry<ScrumBacklogDestination> {
-        var updateData by remember { mutableStateOf(false) }
-        ResultEffect<ListUpdateDataOnBack> { updateData = true }
+        var updateData by remember { mutableIntStateOf(0) }
+        ResultEffect<ListUpdateDataOnBack> { updateData++ }
         ScrumBacklogScreen(
             updateData = updateData,
             goToCreateUserStory = {
@@ -39,8 +39,8 @@ fun EntryProviderScope<NavKey>.scrumNavGraph(navigator: Navigator) {
     }
 
     entry<ScrumOpenSprintsDestination> {
-        var updateData by remember { mutableStateOf(false) }
-        ResultEffect<ListUpdateDataOnBack> { updateData = true }
+        var updateData by remember { mutableIntStateOf(0) }
+        ResultEffect<ListUpdateDataOnBack> { updateData++ }
         ScrumOpenSprintsScreen(
             updateData = updateData,
             goToSprint = { sprint ->
@@ -50,8 +50,8 @@ fun EntryProviderScope<NavKey>.scrumNavGraph(navigator: Navigator) {
     }
 
     entry<ScrumClosedSprintsDestination> {
-        var updateData by remember { mutableStateOf(false) }
-        ResultEffect<ListUpdateDataOnBack> { updateData = true }
+        var updateData by remember { mutableIntStateOf(0) }
+        ResultEffect<ListUpdateDataOnBack> { updateData++ }
         ScrumClosedSprintsScreen(
             updateData = updateData,
             goToSprint = { sprint ->
