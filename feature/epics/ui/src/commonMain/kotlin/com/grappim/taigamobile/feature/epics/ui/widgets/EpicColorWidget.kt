@@ -24,7 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +45,7 @@ import com.grappim.taigamobile.strings.generated.resources.selected_color
 import com.grappim.taigamobile.uikit.theme.TaigaMobilePreviewTheme
 import com.grappim.taigamobile.uikit.utils.PreviewTaigaDarkLight
 import com.grappim.taigamobile.uikit.widgets.loader.CircularLoaderWidget
+import com.grappim.taigamobile.utils.ui.ColorSaver
 import com.grappim.taigamobile.utils.ui.toColor
 import com.grappim.taigamobile.utils.ui.toHex
 import org.jetbrains.compose.resources.stringResource
@@ -59,7 +60,7 @@ fun EpicColorWidget(
     isOffline: Boolean
 ) {
     val colorToUse = epicColor.orEmpty().toColor()
-    var isDialogVisible by remember { mutableStateOf(false) }
+    var isDialogVisible by rememberSaveable { mutableStateOf(false) }
 
     if (isDialogVisible) {
         EpicColorPickerDialog(
@@ -115,7 +116,7 @@ private fun EpicColorPickerDialog(initialColor: Color, onDismiss: () -> Unit, on
 
 @Composable
 private fun EpicColorPickerDialogContent(initialColor: Color, onDismiss: () -> Unit, onColorSelect: (Color) -> Unit) {
-    var selectedColor by remember { mutableStateOf(initialColor) }
+    var selectedColor by rememberSaveable(stateSaver = ColorSaver) { mutableStateOf(initialColor) }
     val controller = rememberColorPickerController()
 
     Card(
@@ -175,7 +176,8 @@ private fun EpicColorPickerDialogContent(initialColor: Color, onDismiss: () -> U
                 controller = controller,
                 onColorChanged = { colorEnvelope ->
                     selectedColor = colorEnvelope.color
-                }
+                },
+                initialColor = selectedColor
             )
 
             Spacer(modifier = Modifier.height(24.dp))

@@ -22,6 +22,7 @@ now that the table below covers everything left.
 | 52 | No way for a user to send debug logs when filing a bug report | M–L | this file |
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
 | 70 | Kotlin 2.5.0 blocked by the Koin compiler plugin | S | this file |
+| 71 | Should Settings be two-pane on tablets? | M | this file |
 
 ---
 
@@ -169,3 +170,29 @@ Nothing in this repo can fix it. The three PRs are left open on purpose (gregory
 **Trigger:** a `koin-plugin` release that supports Kotlin 2.5. Merge that first, then rebase the
 Kotlin PRs and land all three version bumps in one combined PR (#515 and #517 change the same line;
 close one of them).
+
+---
+
+## 71. Should Settings be two-pane on tablets?
+
+On a tablet, Settings is still single-pane: tapping a row (e.g. About) replaces the whole content
+area instead of opening in a right-hand pane the way Issues does. Reported by gregory, 2026-12-04,
+while testing v2.4.0.
+
+Only Issues uses `ListDetailSceneStrategy` today: `IssueNavGraph.kt:43` (`listPane()`) and `:63`
+(`detailPane()`), plus `UserStoryNavGraph.kt:31` for a story opened from an issue. Every entry in
+`composeApp/.../nav/SettingsNavGraph.kt` (`:44`–`:132`) has no pane metadata.
+
+**Open question:** is this worth doing? A settings menu with sub-pages is one of the layouts
+Material's list-detail pattern is meant for, but confirm against the Android/M3 adaptive guidance
+before deciding.
+
+**If yes, what it touches:**
+- `SettingsNavDestination` → `listPane()`; its sub-screens (About, Interface, User, Attributes,
+  ProjectDetails, Modules, TrustedCertificates, CustomHeaders) → `detailPane()`.
+- Settings nests a level deeper: Attributes → Tags / ProjectValuesMenu → ProjectValues. Those stay
+  `detailPane()` too (two panes max; see CLAUDE.md's two-pane section).
+- Every entry that can appear in a pane must wrap its content in `PaneTopBarHost`
+  (`main/PaneTopBars.kt`), or its title and actions disappear on tablets.
+
+**Trigger:** gregory deciding it's worth doing.

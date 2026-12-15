@@ -35,6 +35,7 @@ import com.grappim.taigamobile.strings.generated.resources.slug_hint
 import com.grappim.taigamobile.uikit.generated.resources.ic_save
 import com.grappim.taigamobile.uikit.utils.PreviewTaigaDarkLight
 import com.grappim.taigamobile.uikit.utils.RDrawable
+import com.grappim.taigamobile.uikit.utils.rememberRestoreFocusModifier
 import com.grappim.taigamobile.uikit.widgets.dialog.LoadingDialog
 import com.grappim.taigamobile.uikit.widgets.editor.HintTextField
 import com.grappim.taigamobile.uikit.widgets.editor.MarkdownToolbar
@@ -134,7 +135,8 @@ fun WikiCreatePageScreenContent(
                     error = state.error,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
+                        .padding(horizontal = 8.dp)
+                        .then(rememberRestoreFocusModifier()),
                     hint = NativeText.Resource(RString.slug_hint),
                     value = state.slug,
                     onValueChange = { state.setSlug(it) }
@@ -156,6 +158,7 @@ fun WikiCreatePageScreenContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 8.dp)
+                            .then(rememberRestoreFocusModifier())
                             .testTag(WIKI_CREATE_PAGE_CONTENT_TEST_TAG),
                         hint = NativeText.Resource(RString.content_hint),
                         value = state.content,
