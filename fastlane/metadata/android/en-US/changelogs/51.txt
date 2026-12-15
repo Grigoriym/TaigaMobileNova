@@ -1,0 +1,5 @@
+- Tablets and large screens: expandable navigation rail, and Issues opens as a two-pane list and detail view
+- Saved filters are no longer wiped when the app is restored; search is debounced and lists no longer load twice
+- Markdown: single line breaks now render as line breaks, matching Taiga's web client
+- The in-app update prompt now matches the app's theme
+- Dependency updates and internal improvements

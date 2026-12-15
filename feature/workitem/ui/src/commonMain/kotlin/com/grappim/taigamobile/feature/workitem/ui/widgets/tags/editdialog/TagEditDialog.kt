@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +59,7 @@ import com.grappim.taigamobile.strings.generated.resources.tag_name
 import com.grappim.taigamobile.uikit.theme.TaigaMobileTheme
 import com.grappim.taigamobile.uikit.utils.PreviewTaigaDarkLight
 import com.grappim.taigamobile.uikit.widgets.TaigaHeightSpacer
+import com.grappim.taigamobile.utils.ui.ColorSaver
 import com.grappim.taigamobile.utils.ui.StaticColor
 import com.grappim.taigamobile.utils.ui.asColor
 import com.grappim.taigamobile.utils.ui.toHex
@@ -75,9 +77,9 @@ fun TagEditDialog(state: TagEditDialogState, onSaveClick: (name: String, color: 
 
 @Composable
 private fun TagEditDialogContent(state: TagEditDialogState, onSaveClick: (name: String, color: Color) -> Unit) {
-    var name by remember { mutableStateOf(state.tagUI?.name ?: "") }
+    var name by rememberSaveable { mutableStateOf(state.tagUI?.name ?: "") }
     val initialColor = (state.tagUI?.color ?: state.defaultColor).asColor()
-    var selectedColor by remember { mutableStateOf(initialColor) }
+    var selectedColor by rememberSaveable(stateSaver = ColorSaver) { mutableStateOf(initialColor) }
     var isCustomColorExpanded by remember { mutableStateOf(false) }
 
     Card(
