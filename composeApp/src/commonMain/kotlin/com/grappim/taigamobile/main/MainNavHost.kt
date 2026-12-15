@@ -135,6 +135,7 @@ fun MainNavHost(
         )
 
         wikiNavGraph(
+            paneTopBars = paneTopBars,
             showSnackbar = showSnackbar,
             navigator = navigator
         )

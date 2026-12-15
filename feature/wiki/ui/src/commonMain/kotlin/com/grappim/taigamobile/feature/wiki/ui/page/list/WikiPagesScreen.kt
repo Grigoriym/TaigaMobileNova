@@ -42,7 +42,7 @@ fun WikiPagesScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.canAddWikiPage, isOffline) {
+    LaunchedEffect(topBarController, state.canAddWikiPage, isOffline) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.all_wiki_pages),

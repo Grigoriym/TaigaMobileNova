@@ -60,6 +60,11 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
   `PATCH /api/v1/<epics|userstories|issues|wiki>/<id>` needs the item's current `version` in the
   body. `milestones` has no `version` field: send the change alone. Put the titles back afterwards.
   Every details screen's system back and top-bar back both go through its own `goBack`.
+- **All Pages, Bookmarks, Team and the sprint lists aren't in the tablet's collapsed rail.** Tap
+  "Expand navigation", then the section, then "Collapse navigation". While a detail is open the
+  rail shows no selected section (revisit.md entry 76).
+- **In two panes, close a detail with system back as well as the top-bar arrow.** A details screen
+  without its own back handler exits the app on system back there, while the arrow still works.
 - **A drawer/rail section reopens where you left it.** Each top-level section keeps its own
   sub-stack, so tapping Settings after a check inside Settings → Attributes → Issue Statuses lands back
   on Issue Statuses, not the Settings list. Dump after each navigation tap before chaining the next.

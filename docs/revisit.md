@@ -23,6 +23,8 @@ now that the table below covers everything left.
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
 | 70 | Kotlin 2.5.0 blocked by the Koin compiler plugin | S | this file |
 | 71 | Should Settings be two-pane on tablets? | M | [two-pane-lists](two-pane-lists/CHECKLIST.md) step 8 |
+| 75 | Two strings show a literal backslash before the apostrophe | S | this file |
+| 76 | Rail/drawer loses its selected section while a detail is open | S–M | this file |
 
 ---
 
@@ -197,3 +199,28 @@ before deciding.
 
 **Decision (2026-12-15):** yes, together with every other list screen except Kanban. Planned in
 [docs/two-pane-lists/](two-pane-lists/CHECKLIST.md); step 8 does Settings and closes this entry.
+
+---
+
+## 75. Two strings show a literal backslash before the apostrophe
+
+The Wiki empty state reads "Let\'s add a new one?" on screen, backslash included (seen on the
+tablet AVD, two-pane step 5, 2026-12-15). Compose Multiplatform resources don't apply AAPT's
+escaping (CLAUDE.md, KMP String Resources), so `\'` renders verbatim. Two strings have it:
+`strings/src/commonMain/composeResources/values/strings.xml:144` (`sprint_name_empty`) and `:303`
+(`empty_wiki_dialog_subtitle`). Fix: replace `\'` with `'`. Check other `values-*` locales too.
+
+---
+
+## 76. Rail/drawer loses its selected section while a detail is open
+
+`MainAppState.currentTopLevelDestination` (`main/MainAppState.kt:72`) matches the drawer entries
+against `navigationState.currentKey`, the top of the stack. With a detail open (Epic, Wiki page,
+issue...) no entry matches, so the rail shows no selected item. For a section outside the collapsed
+rail's fixed set (All Pages, Bookmarks, Team, sprints) the item disappears from the collapsed rail
+altogether. Single-pane this was hidden behind a full-screen detail; two-pane, the section's own
+list stays on screen next to a rail that no longer marks it (seen on the tablet, two-pane step 5,
+2026-12-15: All Pages vanished from the rail once a page opened). The same property also gates
+`areDrawerGesturesEnabled`, so changing it touches the drawer swipe too. Likely fix: match against
+`navigationState.currentTopLevelKey` for the selection only.
+

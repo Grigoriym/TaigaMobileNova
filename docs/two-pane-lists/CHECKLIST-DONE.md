@@ -80,3 +80,26 @@ sprint's new name, twice. Closed sprints → Sprint 3 → task: the task replace
 pane with its own bar, and back showed the task's edit on the sprint board. Story open in portrait
 went single-pane with the story kept; back landed on the refreshed Sprint. Phone: unchanged
 single-pane. Next: step 5 (Wiki pages / links ↔ Wiki page).
+
+## 5. ✅ Wiki pages / links ↔ Wiki page
+
+`WikiNavGraph.kt`: Wiki pages and Wiki links `listPane()`, Wiki page `detailPane()`, all in
+`PaneTopBarHost`. Create page/link stay full-screen.
+
+Verify: tablet: open a page from each list; create a page and land on two panes with the new page
+on the right; edit the description and go back.
+
+Note (2026-12-15): Done as described, plus `topBarController` keys on the three screens' top-bar
+effects (recipe item 3) and two fixes the tablet check called for. (1) After a create, the list
+next to the new page still showed the old contents: create page/link hand off with
+`replaceCurrent()`, so the list comes back into composition with its old data. The create entries
+now send `ListUpdateDataOnBack` before the hand-off. (2) System back from a page in two panes left
+the app: `WikiPageScreen` had no back handler of its own, unlike every other details screen, and
+Material's list-detail scene doesn't handle that back (recipe item 6). It now has the same
+`NavigationBackHandler` → `goBack()` as Epic details, which also makes system back send the refresh
+signal single-pane. Tablet: All pages and Bookmarks open a page on the right with both bars; create
+page and create bookmark land on two panes with the new item listed on the left; the description
+edit (full-screen) came back to the page; back refreshed the list twice (slug renamed through the
+API, once by system back and once by the arrow, plus a bookmark title by the arrow); portrait went
+single-pane with the page kept and back landed on the list. Phone: unchanged. Next: step 6
+(Dashboard ↔ work-item details).

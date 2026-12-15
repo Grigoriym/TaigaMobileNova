@@ -43,7 +43,7 @@ fun WikiBookmarksScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.canAddWikiLink, isOffline) {
+    LaunchedEffect(topBarController, state.canAddWikiLink, isOffline) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.bookmarks),

@@ -19,6 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.grappim.kit.uikit.NativeText
 import com.grappim.kit.uikit.widgets.topbar.LocalTopBarConfig
 import com.grappim.kit.uikit.widgets.topbar.NavigationIconConfig
@@ -69,7 +72,7 @@ fun WikiPageScreen(
     val mentionsState by viewModel.mentionsState.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.shouldShowActions) {
+    LaunchedEffect(topBarController, state.shouldShowActions) {
         topBarController.update(
             TopBarConfig(
                 title =
@@ -95,6 +98,14 @@ fun WikiPageScreen(
     ObserveAsEvents(viewModel.deleteWikiPageResult) {
         goBack()
     }
+
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = true,
+        onBackCompleted = {
+            goBack()
+        }
+    )
 
     LaunchedEffect(state.error) {
         if (state.error.isNotEmpty()) {

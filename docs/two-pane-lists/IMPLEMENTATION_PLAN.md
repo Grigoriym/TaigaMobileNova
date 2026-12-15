@@ -60,6 +60,15 @@ existing app rule: two panes at most, so the new screen replaces the right pane 
 4. A screen whose own `goBack` does more than `navigator.goBack()` must pass
    `NavigationIconConfig.Back(onBackClick = { goBack() })` (CLAUDE.md, Navigation Pattern).
 5. Check the refresh signal (next section).
+6. The details screen must handle system back itself (`NavigationBackHandler` → its `goBack`, as in
+   `EpicDetailsScreen.kt`). Material's list-detail scene uses `PopUntilScaffoldValueChange`: a
+   list alone still lays out the (empty) detail pane, so popping `[list, detail]` to `[list]` is
+   "no layout change", the scene reports nothing to go back to, and system back leaves the app.
+   Issue, Epic, Story, Task and Sprint details already had their own handler, which hid this;
+   Wiki page didn't (step 5). Profile and the Settings pages (steps 7–8) don't either. The
+   alternative is `backNavigationBehavior = BackNavigationBehavior.PopLatest` on
+   `rememberListDetailSceneStrategy` (`MainNavHost.kt`), one change for every entry. Decide at
+   step 7.
 
 ## The refresh-signal problem (step 1)
 
@@ -128,3 +137,10 @@ a story) isn't composed at send time, so its message waits in the buffer until i
 - **Step 4.** Task details as a right pane works: from a sprint it replaces the sprint, and its
   back refreshes the sprint underneath. On the sprint board a task card sits in its status column,
   often off screen to the right; swipe the board sideways to reach it.
+- **Step 5.** A create screen that hands off with `replaceCurrent()` must send `ListUpdateDataOnBack`
+  itself: two-pane, the list reappears next to the new item without a back in between. The
+  message waits in the buffer because no list is composed while the full-screen create screen is
+  up. And recipe item 6: Material's scene leaves back to the screen's own handler, so a details
+  screen without one exits the app on system back. Found with a temporary log in `NavDisplay`'s
+  `onBack` (never called), then `ThreePaneScaffoldScene.calculateOnBackResult` in
+  `adaptive-navigation3` 1.3.0's sources.
