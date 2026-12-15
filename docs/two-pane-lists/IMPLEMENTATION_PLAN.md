@@ -125,7 +125,8 @@ a story) isn't composed at send time, so its message waits in the buffer until i
 - **Step 1.** Lists: Issues, Epics, Backlog, Open/Closed sprints, Wiki pages/links, Kanban listen
   on `ListUpdateDataOnBack`. Details that listen on `UpdateDataOnBack`: Issue, Epic, Sprint. Senders
   (`sendUpdateDataOnBack()`): Issue, Epic, Sprint, User story, Task, Wiki page. Dashboard, Team
-  and Profile listen on neither; steps 6–7 decide whether they need to. To verify a refresh on
+  and Profile listen on neither; steps 6–7 decide whether they need to (step 6: Dashboard now
+  listens on `ListUpdateDataOnBack`). To verify a refresh on
   device, change the item's title through the REST API while its details screen is open, then go
   back: the list shows the new title only if the signal arrived.
 - **Step 1b.** The signal a screen receives is a counter (`updateData: Int`), not a `Boolean`. A
@@ -144,3 +145,7 @@ a story) isn't composed at send time, so its message waits in the buffer until i
   screen without one exits the app on system back. Found with a temporary log in `NavDisplay`'s
   `onBack` (never called), then `ThreePaneScaffoldScene.calculateOnBackResult` in
   `adaptive-navigation3` 1.3.0's sources.
+- **Step 6.** Dashboard is a list like the others now: `listPane()` and `ListUpdateDataOnBack`
+  (refresh = `retry()`, which reloads all four sections). Its watched/assigned items cover every
+  details type, so it's the quickest single place to check Issue, Story, Task and Epic as detail
+  panes together.

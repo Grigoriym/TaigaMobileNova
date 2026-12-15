@@ -103,3 +103,21 @@ edit (full-screen) came back to the page; back refreshed the list twice (slug re
 API, once by system back and once by the arrow, plus a bookmark title by the arrow); portrait went
 single-pane with the page kept and back landed on the list. Phone: unchanged. Next: step 6
 (Dashboard ↔ work-item details).
+
+## 6. ✅ Dashboard ↔ work-item details
+
+`MainNavHost.kt`: Dashboard `listPane()` in `PaneTopBarHost`. Its details screens are already
+`detailPane()` after steps 2–3.
+
+Verify: tablet: open an issue, a story, a task and an epic from Dashboard.
+
+Note (2026-12-15): Done as described, plus two things the plan left to this step. Dashboard now
+listens on `ListUpdateDataOnBack` (new `updateData: Int` parameter, which calls `retry()`): two-pane
+it stays visible next to the item being edited, so without it the list kept old titles. Its
+top-bar effect is split from the one-off `updateInternalProjectData()` call and keyed on
+`topBarController` (recipe item 3). Tablet: an issue, a story, a task and an epic each opened in
+the right pane with their own bar (Dashboard had no epic, so admin now watches Epic 1 on the local
+instance); an issue renamed through the API showed its new title on the Dashboard after system
+back and again after the arrow; portrait with the epic open went single-pane with the epic kept,
+and back landed on Dashboard. Phone: unchanged single-pane. Next: step 7 (Team ↔ Profile), which
+also decides recipe item 6 (a back handler per screen, or `PopLatest` for every entry).

@@ -1,18 +1,11 @@
 # Two-pane list-detail for the remaining lists — checklist
 
-**Progress:** 5 / 9 (+ 1b) · **Current step:** 6
+**Progress:** 6 / 9 (+ 1b) · **Current step:** 7
 
 Plan, screen decisions and rationale: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). All steps
 go into **one PR** (`feature/two-pane-lists` → `dev`), one commit per step (gregory, 2026-12-15).
 Finished steps move to `CHECKLIST-DONE.md`. Every step's Verify includes the plan's
 "Verification (every step)" section.
-
-## 6. Dashboard ↔ work-item details
-
-`MainNavHost.kt`: Dashboard `listPane()` in `PaneTopBarHost`. Its details screens are already
-`detailPane()` after steps 2–3.
-
-Verify: tablet: open an issue, a story, a task and an epic from Dashboard.
 
 ## 7. Team ↔ Profile
 

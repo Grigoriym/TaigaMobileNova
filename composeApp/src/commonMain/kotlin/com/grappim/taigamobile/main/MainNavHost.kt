@@ -188,18 +188,23 @@ fun MainNavHost(
             )
         }
 
-        entry<DashboardNavDestination> {
+        entry<DashboardNavDestination>(metadata = ListDetailSceneStrategy.listPane()) {
             val screenReadySignal = LocalScreenReadySignal.current
             LaunchedEffect(initialNavState.isReady) {
                 if (initialNavState.isReady && initialNavState.startDestination is DashboardNavDestination) {
                     screenReadySignal.signalReady()
                 }
             }
-            DashboardScreen(
-                navigateToTaskScreen = { id, type, ref ->
-                    navigator.navigate(id, type, ref)
-                }
-            )
+            PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+                var updateData by remember { mutableIntStateOf(0) }
+                ResultEffect<ListUpdateDataOnBack> { updateData++ }
+                DashboardScreen(
+                    navigateToTaskScreen = { id, type, ref ->
+                        navigator.navigate(id, type, ref)
+                    },
+                    updateData = updateData
+                )
+            }
         }
 
         entry<TeamNavDestination> {
