@@ -261,6 +261,8 @@ both via `sendUpdateDataOnBack()`.** A bus message goes to one collector, and th
 composed when it sends, so a details screen that listens on the key it sends takes its own message.
 With one shared key the list underneath never refreshed (Epics, Open/Closed sprints), and in a
 two-pane layout the list next to the detail would take a refresh meant for the detail coming back.
+The nav graph passes the screen a counter (`updateData: Int`, incremented per message), not a
+`Boolean`: a list pane stays composed beside its detail, so a flag latched to `true` refreshes once.
 
 **`resetTo()` fully disposes every top-level screen's ViewModel, not just whichever section's
 sub-stack actually lost entries.** Every `TOP_LEVEL_KEYS` entry (`MainAppState.kt`) except
