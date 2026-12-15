@@ -90,8 +90,16 @@ lists *and* from other details, and don't know which one is below them.
   needs read access to the back stack from the nav graphs, and every graph must know every other
   graph's key.
 
-A is favored: a mechanical change, no new API, and its failure mode is an extra reload, not stale
-data. `IssueListUpdateDataOnBack` folds into the shared list key.
+**Chosen: A** (step 1, 2026-12-15). `IssueListUpdateDataOnBack` folded into `ListUpdateDataOnBack`.
+
+**What A also fixes, and why it works.** A `ResultBus` send happens inside `goBack`, before the pop,
+while the sending screen is still composed. A details screen that listens on the key it sends
+(Epic details, Issue details, Sprint) therefore takes its own message. With one shared key that
+starved the list underneath even single-pane: on `dev`, Epics and Open sprints never refreshed
+after returning from an epic or a sprint (shown on the phone AVD, step 1). With two keys the
+details screen still eats its own `UpdateDataOnBack` (a wasted reload of the screen being left,
+cancelled by the pop), but the list key reaches the list. A detail under the sender (Sprint under
+a story) isn't composed at send time, so its message waits in the buffer until it comes back.
 
 ## Verification (every step)
 
@@ -105,4 +113,9 @@ data. `IssueListUpdateDataOnBack` folds into the shared list key.
 
 ## Step notes
 
-(Filled in as steps land.)
+- **Step 1.** Lists: Issues, Epics, Backlog, Open/Closed sprints, Wiki pages/links, Kanban listen
+  on `ListUpdateDataOnBack`. Details that listen on `UpdateDataOnBack`: Issue, Epic, Sprint. Senders
+  (`sendUpdateDataOnBack()`): Issue, Epic, Sprint, User story, Task, Wiki page. Dashboard, Team
+  and Profile listen on neither; steps 6–7 decide whether they need to. To verify a refresh on
+  device, change the item's title through the REST API while its details screen is open, then go
+  back: the list shows the new title only if the signal arrived.

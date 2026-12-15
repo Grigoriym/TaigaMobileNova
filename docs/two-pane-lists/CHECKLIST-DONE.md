@@ -1,0 +1,20 @@
+# Two-pane list-detail for the remaining lists — done steps
+
+Precedent for steps cited by number; open work is in [CHECKLIST.md](CHECKLIST.md).
+
+## 1. ✅ Refresh signal: separate keys for lists and details
+
+Implement the option chosen in the plan's "refresh-signal problem" section (A favored): lists
+listen on a list key, details on `UpdateDataOnBack`, every detail's `goBack` sends both. Fold
+`IssueListUpdateDataOnBack` into the list key. No layout change in this step.
+
+Verify: on the phone AVD, edit an item from Epics, Backlog, Open sprints → Sprint → story, Wiki
+pages and Kanban, go back each time, and check the screen underneath shows the edit.
+
+Note (2026-12-15): Option A landed as planned, plus a `ResultBus.sendUpdateDataOnBack()` helper
+(`MainNavHost.kt`) so every details `goBack` sends both keys in one call. Kanban counts as a list.
+The phone check found a bug already on `dev`: a details screen that listens on the key it sends
+(Epic details, Sprint) took its own message, so Epics and Open sprints never refreshed on return.
+A/B on the same AVD: `dev` left the Epics list stale, this step refreshed it. Every screen in the
+Verify line, plus Issues, showed a title changed on the server while the details screen was open.
+Next: step 2 (Epics ↔ Epic details).

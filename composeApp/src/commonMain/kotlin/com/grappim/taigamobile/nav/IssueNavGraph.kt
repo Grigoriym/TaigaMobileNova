@@ -11,7 +11,6 @@ import androidx.navigation3.runtime.NavKey
 import com.grappim.kit.navigation.LocalResultBus
 import com.grappim.kit.navigation.Navigator
 import com.grappim.kit.navigation.ResultEffect
-import com.grappim.kit.navigation.sendResult
 import com.grappim.kit.uikit.NativeText
 import com.grappim.taigamobile.core.domain.CommonTaskType
 import com.grappim.taigamobile.core.domain.TaskIdentifier
@@ -27,12 +26,11 @@ import com.grappim.taigamobile.feature.workitem.ui.screens.editdescription.navig
 import com.grappim.taigamobile.feature.workitem.ui.screens.edittags.navigateToWorkItemEditTags
 import com.grappim.taigamobile.feature.workitem.ui.screens.sprint.navigateToWorkItemEditSprint
 import com.grappim.taigamobile.feature.workitem.ui.screens.teammembers.navigateToWorkItemEditTeamMember
+import com.grappim.taigamobile.main.ListUpdateDataOnBack
 import com.grappim.taigamobile.main.PaneTopBarHost
 import com.grappim.taigamobile.main.PaneTopBars
 import com.grappim.taigamobile.main.UpdateDataOnBack
-
-// Distinct from UpdateDataOnBack to avoid colliding with IssueDetailsNavDestination's own self-refresh listener below.
-private data object IssueListUpdateDataOnBack
+import com.grappim.taigamobile.main.sendUpdateDataOnBack
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.issueNavGraph(
@@ -43,7 +41,7 @@ fun EntryProviderScope<NavKey>.issueNavGraph(
     entry<IssuesNavDestination>(metadata = ListDetailSceneStrategy.listPane()) {
         PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
             var updateData by remember { mutableStateOf(false) }
-            ResultEffect<IssueListUpdateDataOnBack> { updateData = true }
+            ResultEffect<ListUpdateDataOnBack> { updateData = true }
             IssuesScreen(
                 showSnackbar = showSnackbar,
                 goToCreateIssue = {
@@ -86,7 +84,7 @@ fun EntryProviderScope<NavKey>.issueNavGraph(
                     )
                 },
                 goBack = {
-                    resultBus.sendResult(IssueListUpdateDataOnBack)
+                    resultBus.sendUpdateDataOnBack()
                     navigator.goBack()
                 },
                 goToEditAssignee = { issueId: Long ->

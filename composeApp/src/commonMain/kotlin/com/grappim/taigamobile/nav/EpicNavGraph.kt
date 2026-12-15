@@ -9,7 +9,6 @@ import androidx.navigation3.runtime.NavKey
 import com.grappim.kit.navigation.LocalResultBus
 import com.grappim.kit.navigation.Navigator
 import com.grappim.kit.navigation.ResultEffect
-import com.grappim.kit.navigation.sendResult
 import com.grappim.kit.uikit.NativeText
 import com.grappim.taigamobile.core.domain.CommonTaskType
 import com.grappim.taigamobile.core.domain.TaskIdentifier
@@ -24,12 +23,14 @@ import com.grappim.taigamobile.feature.userstories.ui.navigateToUserStory
 import com.grappim.taigamobile.feature.workitem.ui.screens.editdescription.navigateToWorkItemEditDescription
 import com.grappim.taigamobile.feature.workitem.ui.screens.edittags.navigateToWorkItemEditTags
 import com.grappim.taigamobile.feature.workitem.ui.screens.teammembers.navigateToWorkItemEditTeamMember
+import com.grappim.taigamobile.main.ListUpdateDataOnBack
 import com.grappim.taigamobile.main.UpdateDataOnBack
+import com.grappim.taigamobile.main.sendUpdateDataOnBack
 
 fun EntryProviderScope<NavKey>.epicNavGraph(showSnackbar: (NativeText) -> Unit, navigator: Navigator) {
     entry<EpicsNavDestination> {
         var updateData by remember { mutableStateOf(false) }
-        ResultEffect<UpdateDataOnBack> { updateData = true }
+        ResultEffect<ListUpdateDataOnBack> { updateData = true }
         EpicsScreen(
             showSnackbar = showSnackbar,
             goToCreateEpic = {
@@ -70,7 +71,7 @@ fun EntryProviderScope<NavKey>.epicNavGraph(showSnackbar: (NativeText) -> Unit, 
                 )
             },
             goBack = {
-                resultBus.sendResult(UpdateDataOnBack)
+                resultBus.sendUpdateDataOnBack()
                 navigator.goBack()
             },
             goToEditAssignee = { id ->

@@ -25,6 +25,7 @@ import androidx.window.core.layout.WindowSizeClass
 import com.grappim.kit.navigation.LocalResultBus
 import com.grappim.kit.navigation.NavigationState
 import com.grappim.kit.navigation.Navigator
+import com.grappim.kit.navigation.ResultBus
 import com.grappim.kit.navigation.ResultEffect
 import com.grappim.kit.navigation.rememberResultBus
 import com.grappim.kit.navigation.sendResult
@@ -207,7 +208,7 @@ fun MainNavHost(
 
         entry<KanbanNavDestination> {
             var updateData by remember { mutableStateOf(false) }
-            ResultEffect<UpdateDataOnBack> { updateData = true }
+            ResultEffect<ListUpdateDataOnBack> { updateData = true }
             KanbanScreen(
                 updateData = updateData,
                 showSnackbar = showSnackbar,
@@ -233,7 +234,7 @@ fun MainNavHost(
                 updateData = updateData,
                 showSnackbar = showSnackbar,
                 goBack = {
-                    resultBus.sendResult(UpdateDataOnBack)
+                    resultBus.sendUpdateDataOnBack()
                     navigator.goBack()
                 },
                 goToTaskScreen = { id, type, ref ->
@@ -311,13 +312,25 @@ private fun Navigator.navigate(id: Long, type: CommonTaskType, ref: Long) {
 }
 
 /**
- * The result-bus signal that a screen we're returning to should refresh its data. Replaces the
- * old Nav2 `previousBackStackEntry.savedStateHandle[UPDATE_DATA_ON_BACK]` convention — see
- * [com.grappim.kit.navigation.ResultBus]'s doc for why this is hand-rolled instead
- * of the real Nav3 `ResultEventBus`. One shared signal for every screen, same as the constant key
- * the old convention used.
+ * The result-bus signal that a details screen we're returning to should refresh its data. List
+ * screens listen on [ListUpdateDataOnBack] instead: in a two-pane layout the list stays composed
+ * next to the details screen, and a [com.grappim.kit.navigation.ResultBus] message goes to one
+ * collector only, so a shared key would let the list take a refresh meant for the details screen
+ * that is about to come back.
  */
 data object UpdateDataOnBack
+
+/** The result-bus signal that the list screen we're returning to should refresh its data. */
+data object ListUpdateDataOnBack
+
+/**
+ * Asks whatever screen is under the current one to refresh, list or details. Call it from a
+ * details screen's `goBack` before popping.
+ */
+fun ResultBus.sendUpdateDataOnBack() {
+    sendResult(ListUpdateDataOnBack)
+    sendResult(UpdateDataOnBack)
+}
 
 /**
  * Material's pane layout for list-detail screens, with two changes:

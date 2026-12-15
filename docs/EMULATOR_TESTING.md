@@ -54,6 +54,12 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
 
 ## App-specific gotchas
 
+- **To check that a screen refreshes on return, change the item through the REST API while its
+  details screen is open, then go back.** The list shows the new title only if the refresh signal
+  arrived. Token: `POST /api/v1/auth` with `{"type":"normal","username":"admin","password":"admin"}`.
+  `PATCH /api/v1/<epics|userstories|issues|wiki>/<id>` needs the item's current `version` in the
+  body. `milestones` has no `version` field: send the change alone. Put the titles back afterwards.
+  Every details screen's system back and top-bar back both go through its own `goBack`.
 - **A drawer/rail section reopens where you left it.** Each top-level section keeps its own
   sub-stack, so tapping Settings after a check inside Settings → Attributes → Issue Statuses lands back
   on Issue Statuses, not the Settings list. Dump after each navigation tap before chaining the next.

@@ -249,11 +249,18 @@ pop its own sub-stack) needs the same treatment, not plain `navigator.goBack()`.
 **`NavigationIconConfig.Back()` with no `onBackClick` does not call the screen's own `goBack`
 param** — `TaigaTopAppBar.kt`'s `NavigationIcon` falls back to a `defaultGoBack` wired centrally in
 `MainScreen.kt` instead. Any screen whose `goBack` lambda does something beyond `navigator.goBack()`
-(most commonly: `resultBus.sendResult(UpdateDataOnBack)` before popping, so a list screen refreshes
+(most commonly: `resultBus.sendUpdateDataOnBack()` before popping, so the screen below refreshes
 on return — see `EpicNavGraph.kt`/`EpicDetailsScreen.kt` for the pattern) must pass
 `NavigationIconConfig.Back(onBackClick = { goBack() })` explicitly, or the top bar's back arrow — the
 primary way users leave the screen — silently bypasses it. Confirmed 2026-09-02: `WikiPageScreen`
 used the bare form and its `UpdateDataOnBack` send never fired from the back arrow.
+
+**Refresh-on-return uses two `ResultBus` keys (`MainNavHost.kt`): list screens listen on
+`ListUpdateDataOnBack`, details screens on `UpdateDataOnBack`, and a details screen's `goBack` sends
+both via `sendUpdateDataOnBack()`.** A bus message goes to one collector, and the sender is still
+composed when it sends, so a details screen that listens on the key it sends takes its own message.
+With one shared key the list underneath never refreshed (Epics, Open/Closed sprints), and in a
+two-pane layout the list next to the detail would take a refresh meant for the detail coming back.
 
 **`resetTo()` fully disposes every top-level screen's ViewModel, not just whichever section's
 sub-stack actually lost entries.** Every `TOP_LEVEL_KEYS` entry (`MainAppState.kt`) except

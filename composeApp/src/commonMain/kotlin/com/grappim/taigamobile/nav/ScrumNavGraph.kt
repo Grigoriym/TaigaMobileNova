@@ -18,12 +18,12 @@ import com.grappim.taigamobile.feature.scrum.ui.closed.ScrumClosedSprintsScreen
 import com.grappim.taigamobile.feature.scrum.ui.open.ScrumOpenSprintsScreen
 import com.grappim.taigamobile.feature.sprint.ui.navigateToSprintScreen
 import com.grappim.taigamobile.feature.userstories.ui.navigateToUserStory
-import com.grappim.taigamobile.main.UpdateDataOnBack
+import com.grappim.taigamobile.main.ListUpdateDataOnBack
 
 fun EntryProviderScope<NavKey>.scrumNavGraph(navigator: Navigator) {
     entry<ScrumBacklogDestination> {
         var updateData by remember { mutableStateOf(false) }
-        ResultEffect<UpdateDataOnBack> { updateData = true }
+        ResultEffect<ListUpdateDataOnBack> { updateData = true }
         ScrumBacklogScreen(
             updateData = updateData,
             goToCreateUserStory = {
@@ -40,7 +40,7 @@ fun EntryProviderScope<NavKey>.scrumNavGraph(navigator: Navigator) {
 
     entry<ScrumOpenSprintsDestination> {
         var updateData by remember { mutableStateOf(false) }
-        ResultEffect<UpdateDataOnBack> { updateData = true }
+        ResultEffect<ListUpdateDataOnBack> { updateData = true }
         ScrumOpenSprintsScreen(
             updateData = updateData,
             goToSprint = { sprint ->
@@ -51,7 +51,7 @@ fun EntryProviderScope<NavKey>.scrumNavGraph(navigator: Navigator) {
 
     entry<ScrumClosedSprintsDestination> {
         var updateData by remember { mutableStateOf(false) }
-        ResultEffect<UpdateDataOnBack> { updateData = true }
+        ResultEffect<ListUpdateDataOnBack> { updateData = true }
         ScrumClosedSprintsScreen(
             updateData = updateData,
             goToSprint = { sprint ->

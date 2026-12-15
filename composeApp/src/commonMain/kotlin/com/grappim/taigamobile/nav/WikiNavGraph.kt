@@ -9,7 +9,6 @@ import androidx.navigation3.runtime.NavKey
 import com.grappim.kit.navigation.LocalResultBus
 import com.grappim.kit.navigation.Navigator
 import com.grappim.kit.navigation.ResultEffect
-import com.grappim.kit.navigation.sendResult
 import com.grappim.kit.uikit.NativeText
 import com.grappim.taigamobile.core.domain.TaskIdentifier
 import com.grappim.taigamobile.feature.profile.ui.navigateToProfileScreen
@@ -25,7 +24,8 @@ import com.grappim.taigamobile.feature.wiki.ui.page.create.WikiCreatePageScreen
 import com.grappim.taigamobile.feature.wiki.ui.page.details.WikiPageScreen
 import com.grappim.taigamobile.feature.wiki.ui.page.list.WikiPagesScreen
 import com.grappim.taigamobile.feature.workitem.ui.screens.editdescription.navigateToWorkItemEditDescription
-import com.grappim.taigamobile.main.UpdateDataOnBack
+import com.grappim.taigamobile.main.ListUpdateDataOnBack
+import com.grappim.taigamobile.main.sendUpdateDataOnBack
 
 fun EntryProviderScope<NavKey>.wikiNavGraph(showSnackbar: (NativeText) -> Unit, navigator: Navigator) {
     entry<WikiCreatePageNavDestination> {
@@ -61,7 +61,7 @@ fun EntryProviderScope<NavKey>.wikiNavGraph(showSnackbar: (NativeText) -> Unit, 
                 navigator.navigateToProfileScreen(userId)
             },
             goBack = {
-                resultBus.sendResult(UpdateDataOnBack)
+                resultBus.sendUpdateDataOnBack()
                 navigator.goBack()
             },
             goToEditDescription = { description: String, id: Long ->
@@ -76,7 +76,7 @@ fun EntryProviderScope<NavKey>.wikiNavGraph(showSnackbar: (NativeText) -> Unit, 
 
     entry<WikiPagesNavDestination> {
         var updateData by remember { mutableStateOf(false) }
-        ResultEffect<UpdateDataOnBack> { updateData = true }
+        ResultEffect<ListUpdateDataOnBack> { updateData = true }
         WikiPagesScreen(
             showSnackbar = showSnackbar,
             updateData = updateData,
@@ -91,7 +91,7 @@ fun EntryProviderScope<NavKey>.wikiNavGraph(showSnackbar: (NativeText) -> Unit, 
 
     entry<WikiLinksNavDestination> {
         var updateData by remember { mutableStateOf(false) }
-        ResultEffect<UpdateDataOnBack> { updateData = true }
+        ResultEffect<ListUpdateDataOnBack> { updateData = true }
         WikiBookmarksScreen(
             showSnackbar = showSnackbar,
             updateData = updateData,

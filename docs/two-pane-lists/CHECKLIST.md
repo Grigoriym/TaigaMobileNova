@@ -1,20 +1,11 @@
 # Two-pane list-detail for the remaining lists — checklist
 
-**Progress:** 0 / 9 · **Current step:** 1
+**Progress:** 1 / 9 · **Current step:** 2
 
 Plan, screen decisions and rationale: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). All steps
 go into **one PR** (`feature/two-pane-lists` → `dev`), one commit per step (gregory, 2026-12-15).
 Finished steps move to `CHECKLIST-DONE.md`. Every step's Verify includes the plan's
 "Verification (every step)" section.
-
-## 1. Refresh signal: separate keys for lists and details
-
-Implement the option chosen in the plan's "refresh-signal problem" section (A favored): lists
-listen on a list key, details on `UpdateDataOnBack`, every detail's `goBack` sends both. Fold
-`IssueListUpdateDataOnBack` into the list key. No layout change in this step.
-
-Verify: on the phone AVD, edit an item from Epics, Backlog, Open sprints → Sprint → story, Wiki
-pages and Kanban, go back each time, and check the screen underneath shows the edit.
 
 ## 2. Epics ↔ Epic details
 
