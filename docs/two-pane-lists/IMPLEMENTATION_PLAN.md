@@ -159,3 +159,6 @@ a story) isn't composed at send time, so its message waits in the buffer until i
   `NavigationBackHandler`. That works because none of them does more than pop on back. A screen
   whose `goBack` sends a refresh still needs the handler to call that `goBack`. A sibling row tapped
   while a page is open pushes, as in Issues, so back walks through every page viewed.
+- **Step 9.** The foldable (fold/unfold) and a live desktop resize needed nothing beyond what the
+  tablet checks covered: the pane split follows window width, and the open item survives the switch
+  either way. On desktop a list opened with no item shows an empty right pane, as Issues does.

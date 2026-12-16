@@ -168,3 +168,21 @@ level by level to Settings alone. Portrait with Issue Statuses open went single-
 kept. Phone: unchanged single-pane. Tapping a second row while one page is open pushes it, as in
 Issues, so back walks through the pages viewed. Found and logged as revisit entry 77: the Tags
 screen's action icon is labelled "Issue options". Next: step 9 (sign-off, docs, PR screenshots).
+
+## 9. ✅ Sign-off, docs, PR screenshots
+
+Run the plan's verification over every screen on the tablet and foldable AVDs and on desktop.
+Update CLAUDE.md's "Two-pane list-detail (Issues)" paragraph to name the new screens. Add
+before/after tablet screenshots to the PR body (`pr-assets` branch, `pr-<n>/`), then mark the PR
+ready for review.
+
+Note (2026-12-16): Done as described. Tablet (`dev` build, then this branch installed over it):
+Epics, Backlog, Open sprints, Wiki pages, Dashboard, Team and Settings → Modules each opened the
+item on the right with both bars, and system back closed it with the app still open. A story opened
+from Kanban still fills the screen. Foldable: an epic opened unfolded in two panes, went single-pane
+with the epic kept when folded, came back to two panes when unfolded, and system back closed it.
+Desktop (Xvfb): Dashboard → Epic 1 in two panes at 1800 px wide; a live resize to 600 px kept the epic
+single-pane and back to 1800 px restored both panes; the arrow closed it. No code changed in this
+step, so the code gates from step 8 stand. CLAUDE.md's two-pane paragraph names every list now. PR
+#539 carries seven tablet before/after pairs (`pr-assets`, `pr-539/`) and is marked ready. Queue is
+empty: the initiative is complete.

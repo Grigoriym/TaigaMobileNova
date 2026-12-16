@@ -685,7 +685,8 @@ own self-refresh listener (`:51`→`54`) **stays on the shared `UpdateDataOnBack
 unchanged: its sender is `UserStoryNavGraph.kt`/`TaskNavGraph.kt`'s own `goBack`, both out of this
 MVP's scope, so the listener has to keep matching whatever key those files still send. The new
 `private data object IssueListUpdateDataOnBack` lives at the top of `IssueNavGraph.kt` itself,
-scoped to this one pairing.
+scoped to this one pairing. (Since folded into the shared `ListUpdateDataOnBack` list key:
+`docs/two-pane-lists/IMPLEMENTATION_PLAN.md`, step 1.)
 
 **Also worth noting for step 12c's manual test plan:** the "Kanban[list] → Issue[detail] →
 UserStory[pushed in the detail column] → back" scenario that originally exposed this race is

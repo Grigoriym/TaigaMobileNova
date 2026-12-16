@@ -159,3 +159,4 @@ deleted — see `finalize`.
 - 2026-12-15: `git checkout <file>` to drop temporary debug lines from `MainNavHost.kt` also reverted a real one-line change in the same file; it showed up only in `git diff`. Remove temporary lines by hand when the file has real edits too.
 - 2026-12-15: `ui.py tap "MY WORK (5)"` found 0 nodes: the dump writes the label's leading emoji as a numeric entity (`&#128203; MY WORK (5)`), so a tap by visible text misses; tapped the row's "Expand" icon by index instead.
 - 2026-12-16: `ui.py tap "Back"` to press the Profile top-bar arrow matched a Team row whose role text is "Back" first, opening another profile; tapped the arrow by its dump bounds instead.
+- 2026-12-16: `pkill -f "Xvfb :99"` run inside a compound Bash command also matched (and killed) that command's own shell, whose command line contains the pattern; it exited 144 and skipped every later command in the call. Use `pgrep -x Xvfb` / kill by PID instead.

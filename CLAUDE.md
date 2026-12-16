@@ -301,8 +301,10 @@ position, so a nav host called from two branches loses every screen's scroll and
 for this; `movableContentOf` does not survive a recreation. Background:
 `docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`, gap 1.
 
-**Two-pane list-detail (Issues) uses `ListDetailSceneStrategy` (`MainNavHost.kt`) with
-`listPane()`/`detailPane()` entry metadata. Every entry that can appear in a pane must wrap its
+**Two-pane list-detail uses `ListDetailSceneStrategy` (`MainNavHost.kt`) with
+`listPane()`/`detailPane()` entry metadata.** Lists: Issues, Epics, Backlog, Open/Closed sprints,
+Wiki pages/links, Dashboard, Team, Settings; Kanban stays full-screen
+(`docs/two-pane-lists/IMPLEMENTATION_PLAN.md`). **Every entry that can appear in a pane must wrap its
 content in `PaneTopBarHost` (`main/PaneTopBars.kt`).** Inside a multi-pane scene the shell's single
 top bar can show only one screen's actions. The host gives each pane its own `TopBarController`
 and bar, and hides the shell's. An entry without it writes into the hidden shell bar, so its title
