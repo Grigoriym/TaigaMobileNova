@@ -42,7 +42,7 @@ fun TrustedCertificatesScreen(viewModel: TrustedCertificatesViewModel = koinView
     val topBarController = LocalTopBarConfig.current
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.settings_trusted_certificates),

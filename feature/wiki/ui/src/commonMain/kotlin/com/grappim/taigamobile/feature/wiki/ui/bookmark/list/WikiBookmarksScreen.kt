@@ -34,7 +34,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun WikiBookmarksScreen(
     showSnackbar: (NativeText) -> Unit,
-    updateData: Boolean,
+    updateData: Int,
     goToWikiCreateBookmark: () -> Unit,
     goToWikiPage: (slug: String, id: Long) -> Unit,
     viewModel: WikiBookmarksViewModel = koinViewModel()
@@ -43,7 +43,7 @@ fun WikiBookmarksScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.canAddWikiLink, isOffline) {
+    LaunchedEffect(topBarController, state.canAddWikiLink, isOffline) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.bookmarks),
@@ -66,7 +66,7 @@ fun WikiBookmarksScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             state.refresh()
         }
     }

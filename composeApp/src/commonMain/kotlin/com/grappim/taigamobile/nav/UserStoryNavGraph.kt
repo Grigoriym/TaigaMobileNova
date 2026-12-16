@@ -6,7 +6,6 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.grappim.kit.navigation.LocalResultBus
 import com.grappim.kit.navigation.Navigator
-import com.grappim.kit.navigation.sendResult
 import com.grappim.kit.uikit.NativeText
 import com.grappim.taigamobile.core.domain.CommonTaskType
 import com.grappim.taigamobile.core.domain.TaskIdentifier
@@ -20,7 +19,7 @@ import com.grappim.taigamobile.feature.workitem.ui.screens.epic.navigateToWorkIt
 import com.grappim.taigamobile.feature.workitem.ui.screens.teammembers.navigateToWorkItemEditTeamMember
 import com.grappim.taigamobile.main.PaneTopBarHost
 import com.grappim.taigamobile.main.PaneTopBars
-import com.grappim.taigamobile.main.UpdateDataOnBack
+import com.grappim.taigamobile.main.sendUpdateDataOnBack
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.userStoryNavGraph(
@@ -35,7 +34,7 @@ fun EntryProviderScope<NavKey>.userStoryNavGraph(
                 route = route,
                 showSnackbar = showSnackbar,
                 goBack = {
-                    resultBus.sendResult(UpdateDataOnBack)
+                    resultBus.sendUpdateDataOnBack()
                     navigator.goBack()
                 },
                 goToEditDescription = { description: String, id: Long ->

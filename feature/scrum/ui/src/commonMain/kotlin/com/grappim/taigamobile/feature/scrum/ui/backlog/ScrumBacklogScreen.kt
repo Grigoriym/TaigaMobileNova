@@ -50,7 +50,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ScrumBacklogScreen(
-    updateData: Boolean,
+    updateData: Int,
     goToCreateUserStory: () -> Unit,
     navigateToTask: (id: Long, type: CommonTaskType, ref: Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -62,7 +62,7 @@ fun ScrumBacklogScreen(
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.canAddUserStory, isOffline) {
+    LaunchedEffect(topBarController, state.canAddUserStory, isOffline) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.backlog),
@@ -90,7 +90,7 @@ fun ScrumBacklogScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             stories.refresh()
         }
     }

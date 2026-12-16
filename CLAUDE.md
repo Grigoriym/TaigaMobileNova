@@ -249,11 +249,20 @@ pop its own sub-stack) needs the same treatment, not plain `navigator.goBack()`.
 **`NavigationIconConfig.Back()` with no `onBackClick` does not call the screen's own `goBack`
 param** — `TaigaTopAppBar.kt`'s `NavigationIcon` falls back to a `defaultGoBack` wired centrally in
 `MainScreen.kt` instead. Any screen whose `goBack` lambda does something beyond `navigator.goBack()`
-(most commonly: `resultBus.sendResult(UpdateDataOnBack)` before popping, so a list screen refreshes
+(most commonly: `resultBus.sendUpdateDataOnBack()` before popping, so the screen below refreshes
 on return — see `EpicNavGraph.kt`/`EpicDetailsScreen.kt` for the pattern) must pass
 `NavigationIconConfig.Back(onBackClick = { goBack() })` explicitly, or the top bar's back arrow — the
 primary way users leave the screen — silently bypasses it. Confirmed 2026-09-02: `WikiPageScreen`
 used the bare form and its `UpdateDataOnBack` send never fired from the back arrow.
+
+**Refresh-on-return uses two `ResultBus` keys (`MainNavHost.kt`): list screens listen on
+`ListUpdateDataOnBack`, details screens on `UpdateDataOnBack`, and a details screen's `goBack` sends
+both via `sendUpdateDataOnBack()`.** A bus message goes to one collector, and the sender is still
+composed when it sends, so a details screen that listens on the key it sends takes its own message.
+With one shared key the list underneath never refreshed (Epics, Open/Closed sprints), and in a
+two-pane layout the list next to the detail would take a refresh meant for the detail coming back.
+The nav graph passes the screen a counter (`updateData: Int`, incremented per message), not a
+`Boolean`: a list pane stays composed beside its detail, so a flag latched to `true` refreshes once.
 
 **`resetTo()` fully disposes every top-level screen's ViewModel, not just whichever section's
 sub-stack actually lost entries.** Every `TOP_LEVEL_KEYS` entry (`MainAppState.kt`) except
@@ -292,13 +301,18 @@ position, so a nav host called from two branches loses every screen's scroll and
 for this; `movableContentOf` does not survive a recreation. Background:
 `docs/play-adaptive-quality/IMPLEMENTATION_PLAN.md`, gap 1.
 
-**Two-pane list-detail (Issues) uses `ListDetailSceneStrategy` (`MainNavHost.kt`) with
-`listPane()`/`detailPane()` entry metadata. Every entry that can appear in a pane must wrap its
+**Two-pane list-detail uses `ListDetailSceneStrategy` (`MainNavHost.kt`) with
+`listPane()`/`detailPane()` entry metadata.** Lists: Issues, Epics, Backlog, Open/Closed sprints,
+Wiki pages/links, Dashboard, Team, Settings; Kanban stays full-screen
+(`docs/two-pane-lists/IMPLEMENTATION_PLAN.md`). **Every entry that can appear in a pane must wrap its
 content in `PaneTopBarHost` (`main/PaneTopBars.kt`).** Inside a multi-pane scene the shell's single
 top bar can show only one screen's actions. The host gives each pane its own `TopBarController`
 and bar, and hides the shell's. An entry without it writes into the hidden shell bar, so its title
 and ⋮ actions disappear on tablets. Key the screen's top-bar `LaunchedEffect` on `topBarController` too:
-a live window resize moves the screen into a pane without restarting its effects. Keep it to two panes: mark a screen opened from a detail pane
+a live window resize moves the screen into a pane without restarting its effects. A `detailPane()`
+screen also needs its own `NavigationBackHandler` calling its `goBack` (as `EpicDetailsScreen.kt`
+does): Material's scene doesn't pop `[list, detail]` to `[list]` (same layout), so without it system
+back leaves the app (`docs/two-pane-lists/IMPLEMENTATION_PLAN.md`, recipe item 6). Keep it to two panes: mark a screen opened from a detail pane
 `detailPane()`, not `extraPane()` (gregory, 2026-11-24). `listDetailPaneDirective()` (same file) keeps
 compact-height windows single-pane and limits Material's auto-focus into a new pane to keyboard
 input. Otherwise a phone in landscape loses its drawer's ≡, and touch users get the soft keyboard

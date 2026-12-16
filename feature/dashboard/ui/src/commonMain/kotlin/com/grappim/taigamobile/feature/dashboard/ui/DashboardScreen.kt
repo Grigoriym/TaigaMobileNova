@@ -72,12 +72,15 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun DashboardScreen(
     navigateToTaskScreen: (Long, CommonTaskType, Long) -> Unit,
+    updateData: Int,
     viewModel: DashboardViewModel = koinViewModel()
 ) {
     val topBarController = LocalTopBarConfig.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         viewModel.updateInternalProjectData()
+    }
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.dashboard),
@@ -87,6 +90,12 @@ fun DashboardScreen(
                 ).toImmutableList()
             )
         )
+    }
+
+    LaunchedEffect(updateData) {
+        if (updateData > 0) {
+            state.retry()
+        }
     }
 
     DashboardScreenContent(

@@ -26,7 +26,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ScrumOpenSprintsScreen(
-    updateData: Boolean,
+    updateData: Int,
     goToSprint: (Sprint) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ScrumOpenSprintsViewModel = koinViewModel()
@@ -37,7 +37,7 @@ fun ScrumOpenSprintsScreen(
     val sprintDialogState by viewModel.sprintDialogState.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.canAddSprint, isOffline) {
+    LaunchedEffect(topBarController, state.canAddSprint, isOffline) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.open_sprints),
@@ -64,7 +64,7 @@ fun ScrumOpenSprintsScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             openSprints.refresh()
         }
     }
