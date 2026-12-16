@@ -65,10 +65,12 @@ existing app rule: two panes at most, so the new screen replaces the right pane 
    list alone still lays out the (empty) detail pane, so popping `[list, detail]` to `[list]` is
    "no layout change", the scene reports nothing to go back to, and system back leaves the app.
    Issue, Epic, Story, Task and Sprint details already had their own handler, which hid this;
-   Wiki page didn't (step 5). Profile and the Settings pages (steps 7–8) don't either. The
+   Wiki page (step 5) and Profile (step 7) got one; the Settings pages (step 8) still need it. The
    alternative is `backNavigationBehavior = BackNavigationBehavior.PopLatest` on
-   `rememberListDetailSceneStrategy` (`MainNavHost.kt`), one change for every entry. Decide at
-   step 7.
+   `rememberListDetailSceneStrategy` (`MainNavHost.kt`), one change for every entry.
+   **Chosen (step 7): a handler per screen.** Six details screens already follow it and were
+   checked on device. `PopLatest` would change back for every entry at once, including the ones
+   whose own handler sends a refresh, which one step can't re-check.
 
 ## The refresh-signal problem (step 1)
 
@@ -149,3 +151,6 @@ a story) isn't composed at send time, so its message waits in the buffer until i
   (refresh = `retry()`, which reloads all four sections). Its watched/assigned items cover every
   details type, so it's the quickest single place to check Issue, Story, Task and Epic as detail
   panes together.
+- **Step 7.** Profile needed only the recipe and its own back handler (no refresh: Team lists
+  members, nothing on Profile edits them). It is reached from Team and from every work-item details
+  screen's "Created by", and in both cases takes the right pane.

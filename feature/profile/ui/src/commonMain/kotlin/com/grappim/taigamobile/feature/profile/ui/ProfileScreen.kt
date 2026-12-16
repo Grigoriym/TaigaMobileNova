@@ -26,6 +26,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import coil3.compose.AsyncImage
 import com.grappim.kit.uikit.NativeText
 import com.grappim.kit.uikit.widgets.topbar.LocalTopBarConfig
@@ -50,12 +53,13 @@ import org.koin.core.parameter.parametersOf
 fun ProfileScreen(
     route: ProfileNavDestination,
     showSnackbar: (NativeText) -> Unit,
+    goBack: () -> Unit,
     viewModel: ProfileViewModel = koinViewModel { parametersOf(route) }
 ) {
     val topBarController = LocalTopBarConfig.current
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.profile),
@@ -63,6 +67,14 @@ fun ProfileScreen(
             )
         )
     }
+
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = true,
+        onBackCompleted = {
+            goBack()
+        }
+    )
 
     LaunchedEffect(state.error) {
         if (state.error.isNotEmpty()) {

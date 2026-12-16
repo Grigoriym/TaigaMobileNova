@@ -207,13 +207,15 @@ fun MainNavHost(
             }
         }
 
-        entry<TeamNavDestination> {
-            TeamScreen(
-                showSnackbar = showSnackbar,
-                goToProfile = { userId ->
-                    navigator.navigateToProfileScreen(userId)
-                }
-            )
+        entry<TeamNavDestination>(metadata = ListDetailSceneStrategy.listPane()) {
+            PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+                TeamScreen(
+                    showSnackbar = showSnackbar,
+                    goToProfile = { userId ->
+                        navigator.navigateToProfileScreen(userId)
+                    }
+                )
+            }
         }
 
         entry<KanbanNavDestination> {
@@ -262,11 +264,14 @@ fun MainNavHost(
             }
         }
 
-        entry<ProfileNavDestination> { route ->
-            ProfileScreen(
-                route = route,
-                showSnackbar = showSnackbar
-            )
+        entry<ProfileNavDestination>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+            PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+                ProfileScreen(
+                    route = route,
+                    showSnackbar = showSnackbar,
+                    goBack = { navigator.goBack() }
+                )
+            }
         }
 
         entry<CreateTaskNavDestination> { route ->

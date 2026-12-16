@@ -121,3 +121,23 @@ instance); an issue renamed through the API showed its new title on the Dashboar
 back and again after the arrow; portrait with the epic open went single-pane with the epic kept,
 and back landed on Dashboard. Phone: unchanged single-pane. Next: step 7 (Team ↔ Profile), which
 also decides recipe item 6 (a back handler per screen, or `PopLatest` for every entry).
+
+## 7. ✅ Team ↔ Profile
+
+`MainNavHost.kt`: Team `listPane()`, Profile `detailPane()`, both in `PaneTopBarHost`.
+
+Profile has no back handler of its own: give it one, or change the strategy's back behaviour (plan, recipe
+item 6). Otherwise system back from Team → member leaves the app.
+
+Verify: tablet: Team → member. Issue details → creator's profile replaces the right pane. System
+back from the profile, not only the top-bar arrow.
+
+Note (2026-12-16): Done as described, plus `topBarController` keys on the Team and Profile top-bar
+effects (recipe item 3). Recipe item 6 decided: a back handler per screen, not `PopLatest`.
+`ProfileScreen` got a `goBack` parameter and the same `NavigationBackHandler` as Epic details.
+Tablet: Team → user1 opened two panes with both bars; system back closed the profile (Team alone,
+app still open), and the arrow did too, each twice. Issue #63 → "Created by" opened admin's profile
+in place of the issue; back returned to the issue, then to Issues. Portrait with a profile open
+went single-pane with the profile kept, and back landed on Team. A profile opened from a profile
+row pushes another, as other details do. Phone: unchanged single-pane. Next: step 8 (Settings ↔ its
+pages).
