@@ -146,6 +146,7 @@ fun MainNavHost(
         )
 
         settingsNavGraph(
+            paneTopBars = paneTopBars,
             navigator = navigator,
             showSnackbar = showSnackbar
         )

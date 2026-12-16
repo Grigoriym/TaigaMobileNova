@@ -90,7 +90,7 @@ fun TagsScreen(showSnackbar: (NativeText) -> Unit, viewModel: TagsScreenViewMode
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tagEditDialogState by viewModel.tagEditDialogState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.tags_title),

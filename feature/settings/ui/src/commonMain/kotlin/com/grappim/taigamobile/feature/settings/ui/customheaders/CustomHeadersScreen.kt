@@ -62,7 +62,7 @@ fun CustomHeadersScreen(showSnackbar: (NativeText) -> Unit, viewModel: CustomHea
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isOffline = LocalOfflineState.current
 
-    LaunchedEffect(state.isSaveEnabled, isOffline) {
+    LaunchedEffect(state.isSaveEnabled, isOffline, topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.settings_custom_headers),

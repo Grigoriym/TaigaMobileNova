@@ -52,7 +52,7 @@ fun ProjectDetailsScreen(
     val topBarController = LocalTopBarConfig.current
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.isLoading, state.isSaving) {
+    LaunchedEffect(state.isLoading, state.isSaving, topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.settings_project_details),

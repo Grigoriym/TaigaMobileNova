@@ -75,6 +75,7 @@ Still-open items live in [docs/revisit.md](../revisit.md); nothing here needs a 
 | 72 | [Google Play adaptive quality standards (April 2027)](#72-google-play-adaptive-quality-standards-april-2027) | ✅ resolved 2026-12-07 |
 | 73 | [Paged lists lose scroll position after process death](#73-paged-lists-lose-scroll-position-after-process-death) | ❌ won't fix 2026-12-10 |
 | 74 | [Comment bar sits a nav-bar height above the bottom](#74-comment-bar-sits-a-nav-bar-height-above-the-bottom) | ✅ resolved 2026-12-07 |
+| 71 | [Should Settings be two-pane on tablets?](#71-should-settings-be-two-pane-on-tablets) | ✅ resolved 2026-12-16 |
 | 46 | [No deep-link readiness plan yet (3 Navigation 3 patterns queued)](#46-no-deep-link-readiness-plan-yet-3-navigation-3-patterns-queued-for-whenever-links-are-added) | 🗑️ dropped 2026-11-23 |
 | 45 | [Tablet nav rail/permanent drawer still has no scroll safety net](#45-tablet-nav-railpermanent-drawer-still-has-no-scroll-safety-net) | ✅ resolved 2026-11-24 |
 
@@ -2846,3 +2847,37 @@ shell they are now zero. Checked on `Taiga_Fold43`: folded, the bar ends at y=16
 navigation bar starts; with the keyboard open, the bar and its formatting toolbar sit directly on
 the keyboard. The other inset modifiers under the nav host are all `imePadding()`, which the
 `Scaffold`'s own `imePadding()` already consumed, so they are unchanged.
+
+
+## 71. Should Settings be two-pane on tablets?
+
+On a tablet, Settings is still single-pane: tapping a row (e.g. About) replaces the whole content
+area instead of opening in a right-hand pane the way Issues does. Reported by gregory, 2026-12-04,
+while testing v2.4.0.
+
+Only Issues uses `ListDetailSceneStrategy` today: `IssueNavGraph.kt:43` (`listPane()`) and `:63`
+(`detailPane()`), plus `UserStoryNavGraph.kt:31` for a story opened from an issue. Every entry in
+`composeApp/.../nav/SettingsNavGraph.kt` (`:44`–`:132`) has no pane metadata.
+
+**Open question:** is this worth doing? A settings menu with sub-pages is one of the layouts
+Material's list-detail pattern is meant for, but confirm against the Android/M3 adaptive guidance
+before deciding.
+
+**If yes, what it touches:**
+- `SettingsNavDestination` → `listPane()`; its sub-screens (About, Interface, User, Attributes,
+  ProjectDetails, Modules, TrustedCertificates, CustomHeaders) → `detailPane()`.
+- Settings nests a level deeper: Attributes → Tags / ProjectValuesMenu → ProjectValues. Those stay
+  `detailPane()` too (two panes max; see CLAUDE.md's two-pane section).
+- Every entry that can appear in a pane must wrap its content in `PaneTopBarHost`
+  (`main/PaneTopBars.kt`), or its title and actions disappear on tablets.
+
+**Decision (2026-12-15):** yes, together with every other list screen except Kanban. Planned in
+[docs/two-pane-lists/](two-pane-lists/CHECKLIST.md); step 8 does Settings and closes this entry.
+
+**Fix (2026-12-16):** two-pane step 8 ([docs/two-pane-lists/](../two-pane-lists/CHECKLIST-DONE.md)).
+`SettingsNavGraph.kt` marks Settings `listPane()` and all eleven pages `detailPane()`, Attributes'
+children included. Each page is wrapped in a private `SettingsDetailPane`, which puts it in
+`PaneTopBarHost` and gives it a system-back handler. Every Settings screen's top-bar effect is
+keyed on `topBarController`. On the tablet, every row opens on the right with both bars and closes
+with system back and with the arrow; Attributes → Tags and → Project Values → Issue Statuses each
+take the right pane.

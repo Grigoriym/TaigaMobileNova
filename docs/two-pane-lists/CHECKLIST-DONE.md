@@ -141,3 +141,30 @@ in place of the issue; back returned to the issue, then to Issues. Portrait with
 went single-pane with the profile kept, and back landed on Team. A profile opened from a profile
 row pushes another, as other details do. Phone: unchanged single-pane. Next: step 8 (Settings ↔ its
 pages).
+
+## 8. ✅ Settings ↔ its pages
+
+`SettingsNavGraph.kt`: Settings `listPane()`; About, Interface, User, Attributes, Project details,
+Modules, Trusted certificates, Custom headers, Tags, Project values menu, Project values
+`detailPane()`; all in `PaneTopBarHost`. Close `docs/revisit.md` entry 71 (move it to
+`docs/archive/revisit-resolved.md` with a `**Fix**` paragraph).
+
+None of the Settings pages has a back handler of its own: give each one, as step 7 did for Profile
+(plan, recipe item 6).
+
+Verify: tablet: every Settings row, closed with system back as well as the arrow; Attributes → Tags and → Project values menu → a value list.
+Don't screenshot User or Custom headers unless they show the local test instance (CLAUDE.md, Git
+Workflow).
+
+Note (2026-12-16): Done as described, with `topBarController` keys on all twelve Settings
+screens' top-bar effects (recipe item 3). Instead of adding the back handler inside each of the
+eleven screens, `SettingsNavGraph.kt` wraps every page in one private `SettingsDetailPane`
+(`PaneTopBarHost` + `NavigationBackHandler` → `navigator.goBack()`). None of these screens' own
+`goBack` does more than pop, so the handler doesn't need to live in the screen. Revisit entry 71 is
+closed. Tablet: each of the eight rows opened on the right with both bars (Modules' Save, Issue
+Statuses' +), system back closed one page at a time with the app still open, and the arrow did too.
+Attributes → Tags, then → Project Values → Issue Statuses each replaced the right pane and backed out
+level by level to Settings alone. Portrait with Issue Statuses open went single-pane with the page
+kept. Phone: unchanged single-pane. Tapping a second row while one page is open pushes it, as in
+Issues, so back walks through the pages viewed. Found and logged as revisit entry 77: the Tags
+screen's action icon is labelled "Issue options". Next: step 9 (sign-off, docs, PR screenshots).

@@ -65,7 +65,7 @@ existing app rule: two panes at most, so the new screen replaces the right pane 
    list alone still lays out the (empty) detail pane, so popping `[list, detail]` to `[list]` is
    "no layout change", the scene reports nothing to go back to, and system back leaves the app.
    Issue, Epic, Story, Task and Sprint details already had their own handler, which hid this;
-   Wiki page (step 5) and Profile (step 7) got one; the Settings pages (step 8) still need it. The
+   Wiki page (step 5) and Profile (step 7) got one, and so did every Settings page (step 8). The
    alternative is `backNavigationBehavior = BackNavigationBehavior.PopLatest` on
    `rememberListDetailSceneStrategy` (`MainNavHost.kt`), one change for every entry.
    **Chosen (step 7): a handler per screen.** Six details screens already follow it and were
@@ -154,3 +154,8 @@ a story) isn't composed at send time, so its message waits in the buffer until i
 - **Step 7.** Profile needed only the recipe and its own back handler (no refresh: Team lists
   members, nothing on Profile edits them). It is reached from Team and from every work-item details
   screen's "Created by", and in both cases takes the right pane.
+- **Step 8.** The Settings pages get their back handler from the nav graph, not from each screen:
+  `SettingsDetailPane` (`SettingsNavGraph.kt`) wraps a page in `PaneTopBarHost` and a
+  `NavigationBackHandler`. That works because none of them does more than pop on back. A screen
+  whose `goBack` sends a refresh still needs the handler to call that `goBack`. A sibling row tapped
+  while a page is open pushes, as in Issues, so back walks through every page viewed.
