@@ -41,7 +41,7 @@ agp = "9.5.3"
 # (docs/issues/2026-12-10-fdroid-r8-nondeterministic.md). Re-check with r8-determinism.yml's rerun
 # loop before bumping or dropping it.
 # https://maven.google.com/web/index.html#com.android.tools:r8
-r8 = "9.6.1"
+r8 = "9.6.3"
 # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
 androidDesugarJdkLibs = "2.1.5"
 
