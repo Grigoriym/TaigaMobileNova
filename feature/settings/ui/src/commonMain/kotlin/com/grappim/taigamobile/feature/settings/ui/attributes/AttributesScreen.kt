@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 fun AttributesScreen(goToTagsScreen: () -> Unit, goToProjectValuesMenuScreen: () -> Unit) {
     val topBarController = LocalTopBarConfig.current
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.settings_attributes),

@@ -73,7 +73,7 @@ class IssuesScreenTest {
                         showSnackbar = {},
                         goToCreateIssue = {},
                         goToIssue = { _, _ -> },
-                        updateData = false,
+                        updateData = 0,
                         viewModel = viewModel
                     )
                 }

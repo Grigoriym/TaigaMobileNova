@@ -88,7 +88,7 @@ fun IssueDetailsScreen(
     goToEditWatchers: (issueId: Long) -> Unit,
     goToSprints: (issueId: Long) -> Unit,
     goToUserStory: (userStoryId: Long, ref: Long) -> Unit,
-    updateData: Boolean = false,
+    updateData: Int = 0,
     viewModel: IssueDetailsViewModel = koinViewModel { parametersOf(route) }
 ) {
     val topBarController = LocalTopBarConfig.current
@@ -131,7 +131,7 @@ fun IssueDetailsScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             state.loadIssue()
         }
     }

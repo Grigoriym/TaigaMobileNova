@@ -22,7 +22,9 @@ now that the table below covers everything left.
 | 52 | No way for a user to send debug logs when filing a bug report | M–L | this file |
 | 57 | iOS has no `NSLocalNetworkUsageDescription` | S | this file |
 | 70 | Kotlin 2.5.0 blocked by the Koin compiler plugin | S | this file |
-| 71 | Should Settings be two-pane on tablets? | M | this file |
+| 75 | Two strings show a literal backslash before the apostrophe | S | this file |
+| 76 | Rail/drawer loses its selected section while a detail is open | S–M | this file |
+| 77 | Tags screen's action icon is announced as "Issue options" | S | this file |
 
 ---
 
@@ -173,26 +175,34 @@ close one of them).
 
 ---
 
-## 71. Should Settings be two-pane on tablets?
+## 75. Two strings show a literal backslash before the apostrophe
 
-On a tablet, Settings is still single-pane: tapping a row (e.g. About) replaces the whole content
-area instead of opening in a right-hand pane the way Issues does. Reported by gregory, 2026-12-04,
-while testing v2.4.0.
+The Wiki empty state reads "Let\'s add a new one?" on screen, backslash included (seen on the
+tablet AVD, two-pane step 5, 2026-12-15). Compose Multiplatform resources don't apply AAPT's
+escaping (CLAUDE.md, KMP String Resources), so `\'` renders verbatim. Two strings have it:
+`strings/src/commonMain/composeResources/values/strings.xml:144` (`sprint_name_empty`) and `:303`
+(`empty_wiki_dialog_subtitle`). Fix: replace `\'` with `'`. Check other `values-*` locales too.
 
-Only Issues uses `ListDetailSceneStrategy` today: `IssueNavGraph.kt:43` (`listPane()`) and `:63`
-(`detailPane()`), plus `UserStoryNavGraph.kt:31` for a story opened from an issue. Every entry in
-`composeApp/.../nav/SettingsNavGraph.kt` (`:44`–`:132`) has no pane metadata.
+---
 
-**Open question:** is this worth doing? A settings menu with sub-pages is one of the layouts
-Material's list-detail pattern is meant for, but confirm against the Android/M3 adaptive guidance
-before deciding.
+## 76. Rail/drawer loses its selected section while a detail is open
 
-**If yes, what it touches:**
-- `SettingsNavDestination` → `listPane()`; its sub-screens (About, Interface, User, Attributes,
-  ProjectDetails, Modules, TrustedCertificates, CustomHeaders) → `detailPane()`.
-- Settings nests a level deeper: Attributes → Tags / ProjectValuesMenu → ProjectValues. Those stay
-  `detailPane()` too (two panes max; see CLAUDE.md's two-pane section).
-- Every entry that can appear in a pane must wrap its content in `PaneTopBarHost`
-  (`main/PaneTopBars.kt`), or its title and actions disappear on tablets.
+`MainAppState.currentTopLevelDestination` (`main/MainAppState.kt:72`) matches the drawer entries
+against `navigationState.currentKey`, the top of the stack. With a detail open (Epic, Wiki page,
+issue...) no entry matches, so the rail shows no selected item. For a section outside the collapsed
+rail's fixed set (All Pages, Bookmarks, Team, sprints) the item disappears from the collapsed rail
+altogether. Single-pane this was hidden behind a full-screen detail; two-pane, the section's own
+list stays on screen next to a rail that no longer marks it (seen on the tablet, two-pane step 5,
+2026-12-15: All Pages vanished from the rail once a page opened). The same property also gates
+`areDrawerGesturesEnabled`, so changing it touches the drawer swipe too. Likely fix: match against
+`navigationState.currentTopLevelKey` for the selection only.
 
-**Trigger:** gregory deciding it's worth doing.
+---
+
+## 77. Tags screen's action icon is announced as "Issue options"
+
+Settings → Attributes → Tags has one top-bar action whose icon carries a hard-coded
+`contentDescription = "Issue options"` (`feature/settings/ui/.../attributes/tags/TagsScreen.kt:101`).
+TalkBack reads "Issue options" on a screen that has nothing to do with issues, and the string isn't
+localized. Seen in a `uiautomator dump` during two-pane step 8 (2026-12-16). Likely fix: a
+`RString` naming what the action actually does, like the other screens' action icons.

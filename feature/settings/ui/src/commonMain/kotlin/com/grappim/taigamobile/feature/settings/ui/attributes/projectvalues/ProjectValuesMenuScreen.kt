@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ProjectValuesMenuScreen(goToProjectValues: (ProjectValueType) -> Unit) {
     val topBarController = LocalTopBarConfig.current
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.settings_project_values),

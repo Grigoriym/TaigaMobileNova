@@ -42,7 +42,7 @@ fun SettingsAboutScreen(viewModel: SettingsAboutScreenViewModel = koinViewModel(
     val topBarController: TopBarController = LocalTopBarConfig.current
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(RString.settings_about),

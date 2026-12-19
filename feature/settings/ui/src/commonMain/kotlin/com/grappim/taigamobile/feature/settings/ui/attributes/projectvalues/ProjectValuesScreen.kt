@@ -126,7 +126,7 @@ fun ProjectValuesScreen(
 
     val titleRes = state.type.toTitleRes()
 
-    LaunchedEffect(titleRes) {
+    LaunchedEffect(titleRes, topBarController) {
         topBarController.update(
             TopBarConfig(
                 title = NativeText.Resource(titleRes),

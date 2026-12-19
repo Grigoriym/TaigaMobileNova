@@ -55,7 +55,7 @@ fun IssuesScreen(
     showSnackbar: (NativeText) -> Unit,
     goToCreateIssue: () -> Unit,
     goToIssue: (Long, Long) -> Unit,
-    updateData: Boolean,
+    updateData: Int,
     viewModel: IssuesViewModel = koinViewModel()
 ) {
     val topBarController = LocalTopBarConfig.current
@@ -100,7 +100,7 @@ fun IssuesScreen(
     }
 
     LaunchedEffect(updateData) {
-        if (updateData) {
+        if (updateData > 0) {
             issues.refresh()
         }
     }

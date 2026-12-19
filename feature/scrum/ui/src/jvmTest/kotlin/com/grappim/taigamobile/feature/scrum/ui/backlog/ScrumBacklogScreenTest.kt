@@ -73,7 +73,7 @@ class ScrumBacklogScreenTest {
             CompositionLocalProvider(LocalTopBarConfig provides TopBarController()) {
                 TaigaMobilePreviewTheme {
                     ScrumBacklogScreen(
-                        updateData = false,
+                        updateData = 0,
                         goToCreateUserStory = {},
                         navigateToTask = { _, _, _ -> },
                         viewModel = viewModel

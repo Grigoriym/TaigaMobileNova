@@ -8,12 +8,13 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -25,6 +26,7 @@ import androidx.window.core.layout.WindowSizeClass
 import com.grappim.kit.navigation.LocalResultBus
 import com.grappim.kit.navigation.NavigationState
 import com.grappim.kit.navigation.Navigator
+import com.grappim.kit.navigation.ResultBus
 import com.grappim.kit.navigation.ResultEffect
 import com.grappim.kit.navigation.rememberResultBus
 import com.grappim.kit.navigation.sendResult
@@ -116,6 +118,7 @@ fun MainNavHost(
         )
 
         taskNavGraph(
+            paneTopBars = paneTopBars,
             showSnackbar = showSnackbar,
             navigator = navigator
         )
@@ -126,20 +129,24 @@ fun MainNavHost(
         )
 
         epicNavGraph(
+            paneTopBars = paneTopBars,
             showSnackbar = showSnackbar,
             navigator = navigator
         )
 
         wikiNavGraph(
+            paneTopBars = paneTopBars,
             showSnackbar = showSnackbar,
             navigator = navigator
         )
 
         scrumNavGraph(
+            paneTopBars = paneTopBars,
             navigator = navigator
         )
 
         settingsNavGraph(
+            paneTopBars = paneTopBars,
             navigator = navigator,
             showSnackbar = showSnackbar
         )
@@ -182,32 +189,39 @@ fun MainNavHost(
             )
         }
 
-        entry<DashboardNavDestination> {
+        entry<DashboardNavDestination>(metadata = ListDetailSceneStrategy.listPane()) {
             val screenReadySignal = LocalScreenReadySignal.current
             LaunchedEffect(initialNavState.isReady) {
                 if (initialNavState.isReady && initialNavState.startDestination is DashboardNavDestination) {
                     screenReadySignal.signalReady()
                 }
             }
-            DashboardScreen(
-                navigateToTaskScreen = { id, type, ref ->
-                    navigator.navigate(id, type, ref)
-                }
-            )
+            PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+                var updateData by remember { mutableIntStateOf(0) }
+                ResultEffect<ListUpdateDataOnBack> { updateData++ }
+                DashboardScreen(
+                    navigateToTaskScreen = { id, type, ref ->
+                        navigator.navigate(id, type, ref)
+                    },
+                    updateData = updateData
+                )
+            }
         }
 
-        entry<TeamNavDestination> {
-            TeamScreen(
-                showSnackbar = showSnackbar,
-                goToProfile = { userId ->
-                    navigator.navigateToProfileScreen(userId)
-                }
-            )
+        entry<TeamNavDestination>(metadata = ListDetailSceneStrategy.listPane()) {
+            PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+                TeamScreen(
+                    showSnackbar = showSnackbar,
+                    goToProfile = { userId ->
+                        navigator.navigateToProfileScreen(userId)
+                    }
+                )
+            }
         }
 
         entry<KanbanNavDestination> {
-            var updateData by remember { mutableStateOf(false) }
-            ResultEffect<UpdateDataOnBack> { updateData = true }
+            var updateData by remember { mutableIntStateOf(0) }
+            ResultEffect<ListUpdateDataOnBack> { updateData++ }
             KanbanScreen(
                 updateData = updateData,
                 showSnackbar = showSnackbar,
@@ -224,36 +238,41 @@ fun MainNavHost(
             )
         }
 
-        entry<SprintNavDestination> { route ->
-            var updateData by remember { mutableStateOf(false) }
-            ResultEffect<UpdateDataOnBack> { updateData = true }
-            val resultBus = LocalResultBus.current
-            SprintScreen(
-                route = route,
-                updateData = updateData,
-                showSnackbar = showSnackbar,
-                goBack = {
-                    resultBus.sendResult(UpdateDataOnBack)
-                    navigator.goBack()
-                },
-                goToTaskScreen = { id, type, ref ->
-                    navigator.navigate(id, type, ref)
-                },
-                goToCreateTask = { type, parentId, sprintId ->
-                    navigator.navigateToCreateTask(
-                        type = type,
-                        parentId = parentId,
-                        sprintId = sprintId
-                    )
-                }
-            )
+        entry<SprintNavDestination>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+            PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+                var updateData by remember { mutableIntStateOf(0) }
+                ResultEffect<UpdateDataOnBack> { updateData++ }
+                val resultBus = LocalResultBus.current
+                SprintScreen(
+                    route = route,
+                    updateData = updateData,
+                    showSnackbar = showSnackbar,
+                    goBack = {
+                        resultBus.sendUpdateDataOnBack()
+                        navigator.goBack()
+                    },
+                    goToTaskScreen = { id, type, ref ->
+                        navigator.navigate(id, type, ref)
+                    },
+                    goToCreateTask = { type, parentId, sprintId ->
+                        navigator.navigateToCreateTask(
+                            type = type,
+                            parentId = parentId,
+                            sprintId = sprintId
+                        )
+                    }
+                )
+            }
         }
 
-        entry<ProfileNavDestination> { route ->
-            ProfileScreen(
-                route = route,
-                showSnackbar = showSnackbar
-            )
+        entry<ProfileNavDestination>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+            PaneTopBarHost(paneTopBars = paneTopBars, defaultGoBack = { navigator.goBack() }) {
+                ProfileScreen(
+                    route = route,
+                    showSnackbar = showSnackbar,
+                    goBack = { navigator.goBack() }
+                )
+            }
         }
 
         entry<CreateTaskNavDestination> { route ->
@@ -311,13 +330,25 @@ private fun Navigator.navigate(id: Long, type: CommonTaskType, ref: Long) {
 }
 
 /**
- * The result-bus signal that a screen we're returning to should refresh its data. Replaces the
- * old Nav2 `previousBackStackEntry.savedStateHandle[UPDATE_DATA_ON_BACK]` convention — see
- * [com.grappim.kit.navigation.ResultBus]'s doc for why this is hand-rolled instead
- * of the real Nav3 `ResultEventBus`. One shared signal for every screen, same as the constant key
- * the old convention used.
+ * The result-bus signal that a details screen we're returning to should refresh its data. List
+ * screens listen on [ListUpdateDataOnBack] instead: in a two-pane layout the list stays composed
+ * next to the details screen, and a [com.grappim.kit.navigation.ResultBus] message goes to one
+ * collector only, so a shared key would let the list take a refresh meant for the details screen
+ * that is about to come back.
  */
 data object UpdateDataOnBack
+
+/** The result-bus signal that the list screen we're returning to should refresh its data. */
+data object ListUpdateDataOnBack
+
+/**
+ * Asks whatever screen is under the current one to refresh, list or details. Call it from a
+ * details screen's `goBack` before popping.
+ */
+fun ResultBus.sendUpdateDataOnBack() {
+    sendResult(ListUpdateDataOnBack)
+    sendResult(UpdateDataOnBack)
+}
 
 /**
  * Material's pane layout for list-detail screens, with two changes:
