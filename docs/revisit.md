@@ -25,6 +25,7 @@ now that the table below covers everything left.
 | 75 | Two strings show a literal backslash before the apostrophe | S | this file |
 | 76 | Rail/drawer loses its selected section while a detail is open | S–M | this file |
 | 77 | Tags screen's action icon is announced as "Issue options" | S | this file |
+| 78 | Login accepts a server URL ending in `/api/v1`, then doubles it | S | [546 issue doc](issues/546-server-url-lost-on-restart-from-login.md) |
 
 ---
 
@@ -206,3 +207,15 @@ Settings → Attributes → Tags has one top-bar action whose icon carries a har
 TalkBack reads "Issue options" on a screen that has nothing to do with issues, and the string isn't
 localized. Seen in a `uiautomator dump` during two-pane step 8 (2026-12-16). Likely fix: a
 `RString` naming what the action actually does, like the other screens' action icons.
+
+---
+
+## 78. Login accepts a server URL ending in `/api/v1`, then doubles it
+
+`LoginViewModel.SERVER_REGEX` (`feature/login/ui/.../LoginViewModel.kt`, the companion's
+`SERVER_REGEX`) accepts any path, so `https://myserver.example.com/api/v1/` passes validation. But
+`BaseUrlProviderImpl.getBaseUrl()` (`core/api/.../BaseUrlProviderImpl.kt:8`) adds `/api/v1/`
+itself, so every request goes to `…/api/v1/api/v1/…`. The login error doesn't point at the URL.
+The reporter of issue 546 used exactly that form in their steps. Likely fix: strip a trailing
+`/api/v1` (with or without a slash) before saving, or reject it with a server-field error saying not
+to include it. Seen 2026-12-27 while investigating 546.

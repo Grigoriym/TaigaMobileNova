@@ -62,5 +62,11 @@ class AuthRepositoryImpl(
         }
     }
 
+    override suspend fun saveServer(server: String): Result<Unit> = resultOf {
+        withContext(dispatcher) {
+            serverStorage.defineServer(server.removeTrailingSlashes())
+        }
+    }
+
     private fun String.removeTrailingSlashes() = this.trimEnd('/')
 }

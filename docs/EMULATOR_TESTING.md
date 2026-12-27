@@ -85,10 +85,12 @@ virtual display so gregory's screen and cursor stay untouched. `xvfb` and `xdoto
   `local.properties` and `taigamobilenova_debug.jks` into it). Both builds share the debug cert and,
   until the release bump, the same versionCode, so `adb install -r` upgrades. The Room DB is
   `databases/taigamobilenova_debug.db` (+ `-wal`); pull all three files via `run-as … cat` to diff row counts.
-- **A stale server URL can already be pre-filled in the login form on a "fresh" install**
-  even after `adb uninstall` + reinstall — seen once as a real LAN IP
-  (`192.168.0.248:9000`) instead of an empty field. Cause not fully diagnosed (possibly
-  AVD-level state surviving the uninstall, not app-level). Don't assume the field is
+- **A debug build pre-fills the login form with `debug.local.host` from `gradle.properties`**,
+  not `https://api.taiga.io`, even on a fresh install (`AndroidApplicationConventionPlugin.kt`
+  writes it to `BuildConfig.DEBUG_LOCAL_HOST`; `ServerStorageImpl.getServerDefaultValue()` uses it
+  when no server is stored). On this setup it's a LAN address, not the local test instance, so
+  don't put it in a public PR screenshot. A server URL typed on the login screen is saved
+  500 ms after the last keystroke (issue 546), so a later launch shows that instead. Don't assume the field is
   empty — screenshot first, and if it's pre-filled, clear it before typing: tap the
   field, `input keyevent KEYCODE_MOVE_END`, then a run of ~40 individual
   `input keyevent KEYCODE_DEL` calls. **`input keycombination 113 29` (Ctrl+A) did NOT

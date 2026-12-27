@@ -3,6 +3,7 @@ package com.grappim.taigamobile.feature.login.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.customheaders.CustomHeadersStorage
+import com.grappim.kit.logger.LogPriority
 import com.grappim.kit.logger.logcat
 import com.grappim.kit.storage.cert.TrustedCertStorage
 import com.grappim.kit.uikit.NativeText
@@ -15,7 +16,9 @@ import com.grappim.taigamobile.feature.login.domain.repo.AuthRepository
 import com.grappim.taigamobile.strings.RString
 import com.grappim.taigamobile.strings.generated.resources.login_error_local_network_denied
 import com.grappim.taigamobile.utils.ui.getErrorMessage
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -26,6 +29,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
+
+internal const val SERVER_SAVE_DEBOUNCE_MS = 500L
 
 @KoinViewModel
 class LoginViewModel(
@@ -50,6 +55,8 @@ class LoginViewModel(
     // Set together with LoginState.pendingCertTrust whenever a request fails on an untrusted
     // certificate, so onConfirmCertTrust can re-run the exact request that just failed.
     private var pendingRetry: (() -> Unit)? = null
+
+    private var saveServerJob: Job? = null
 
     private val _state = MutableStateFlow(
         LoginState(
@@ -243,5 +250,13 @@ class LoginViewModel(
 
     private fun setServer(newValue: String) {
         _state.update { it.copy(server = newValue, isServerInputError = false) }
+        saveServerJob?.cancel()
+        if (newValue.matches(Regex(SERVER_REGEX))) {
+            saveServerJob = viewModelScope.launch {
+                delay(SERVER_SAVE_DEBOUNCE_MS)
+                authRepository.saveServer(newValue.trim())
+                    .onFailure { error -> logcat(LogPriority.ERROR, throwable = error) { "Failed to save server" } }
+            }
+        }
     }
 }

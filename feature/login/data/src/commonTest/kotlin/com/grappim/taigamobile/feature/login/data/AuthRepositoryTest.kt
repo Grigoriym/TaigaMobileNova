@@ -1,6 +1,5 @@
 package com.grappim.taigamobile.feature.login.data
 
-import com.grappim.taigamobile.core.storage.server.ServerStorage
 import com.grappim.taigamobile.feature.login.domain.model.AuthData
 import com.grappim.taigamobile.feature.login.domain.model.AuthType
 import com.grappim.taigamobile.feature.login.domain.repo.AuthRepository
@@ -24,7 +23,7 @@ import kotlin.test.assertTrue
 internal class AuthRepositoryTest {
 
     private val authApi = FakeAuthApi()
-    private val serverStorage: ServerStorage = FakeServerStorage()
+    private val serverStorage = FakeServerStorage()
 
     private val taigaSessionStorage = FakeTaigaSessionStorage()
     private val authStorage = FakeAuthStorage()
@@ -130,6 +129,24 @@ internal class AuthRepositoryTest {
         authApi.confJsonThrows = testException
 
         val actual = sut.getGithubClientId(getRandomString())
+
+        assertTrue(actual.isFailure)
+        assertEquals(testException.message, actual.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun `on saveServer then store it without trailing slashes`() = runTest {
+        val actual = sut.saveServer("https://taiga.example.org//")
+
+        assertTrue(actual.isSuccess)
+        assertEquals("https://taiga.example.org", serverStorage.server)
+    }
+
+    @Test
+    fun `on saveServer when storage throws then return failure`() = runTest {
+        serverStorage.defineServerThrows = testException
+
+        val actual = sut.saveServer(getRandomString())
 
         assertTrue(actual.isFailure)
         assertEquals(testException.message, actual.exceptionOrNull()?.message)
