@@ -489,6 +489,16 @@ fit* on one within the 120-char limit. It bit two consecutive sessions on the sa
 characters, which reads as over-long and is nonetheless required to be one line. Dropping argument
 names in the nested factory calls is what keeps it under the limit.
 
+**`:testing` has no detekt or ktlint tasks at all** — it's in `lintingExclusions`
+(`build-logic/.../Quality.kt`). Naming `:testing:ktlintCheck`/`ktlintFormat` fails the whole
+invocation with "Task not found" (three sessions hit this), and the root `ktlintCheck` never looks
+at the fakes, so match their style by hand.
+
+**Each module's test task has `failFast = true`** (`Quality.kt`): the first failing test stops the
+run, and the report then shows "2 tests completed, 1 failed, 1 skipped" with the rest never run.
+When writing several regression tests before a fix, expect to see only one of them fail; count from
+`TEST-*.xml` after the fix, not before.
+
 **`standard:class-signature` is the same trap for a class header, and it auto-fixes.** Adding a
 second constructor param that pushes `class Foo(...) : SuperType {` past 120 chars — do not hand-wrap
 it as one param per line with the closing paren and `: SuperType {` on their own lines; ktlint instead

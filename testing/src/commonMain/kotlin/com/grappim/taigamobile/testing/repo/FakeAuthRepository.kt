@@ -14,6 +14,9 @@ class FakeAuthRepository : AuthRepository {
     var authWithGithubResult: Result<Unit> = Result.success(Unit)
     var authWithGithubCalls = mutableListOf<String>()
 
+    var saveServerResult: Result<Unit> = Result.success(Unit)
+    var saveServerCalls = mutableListOf<String>()
+
     override suspend fun auth(authData: AuthData): Result<Unit> {
         authCalledWith = authData
         authCallCount++
@@ -28,5 +31,10 @@ class FakeAuthRepository : AuthRepository {
     override suspend fun authWithGithub(code: String): Result<Unit> {
         authWithGithubCalls += code
         return authWithGithubResult
+    }
+
+    override suspend fun saveServer(server: String): Result<Unit> {
+        saveServerCalls += server
+        return saveServerResult
     }
 }

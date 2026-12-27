@@ -17,7 +17,10 @@ import com.grappim.taigamobile.strings.generated.resources.login_error_local_net
 import com.grappim.taigamobile.testing.repo.FakeAuthRepository
 import com.grappim.taigamobile.testing.storage.FakeServerStorage
 import com.grappim.taigamobile.testing.utils.getRandomString
+import com.grappim.taigamobile.testing.utils.testException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -442,5 +445,47 @@ internal class LoginViewModelTest {
         assertNull(sut.state.value.pendingCertTrust)
         assertEquals(2, authRepository.authCallCount)
         assertTrue(trustedCertStorage.isTrusted(certTrust.host, certTrust.sha256Fingerprint))
+    }
+
+    @Test
+    fun `typing a valid server saves it once the user stops typing`() = runTest {
+        sut.state.value.onServerValueChange("$correctServer/")
+
+        advanceTimeBy(SERVER_SAVE_DEBOUNCE_MS - 1)
+        assertTrue(authRepository.saveServerCalls.isEmpty())
+
+        advanceTimeBy(2)
+        assertEquals(listOf("$correctServer/"), authRepository.saveServerCalls)
+    }
+
+    @Test
+    fun `typing several characters quickly saves only the last value`() = runTest {
+        sut.state.value.onServerValueChange("https://10.0.2.2")
+        advanceTimeBy(SERVER_SAVE_DEBOUNCE_MS / 2)
+        sut.state.value.onServerValueChange(correctServer)
+
+        advanceUntilIdle()
+
+        assertEquals(listOf(correctServer), authRepository.saveServerCalls)
+    }
+
+    @Test
+    fun `typing an invalid server does not save it`() = runTest {
+        sut.state.value.onServerValueChange(getRandomString())
+
+        advanceUntilIdle()
+
+        assertTrue(authRepository.saveServerCalls.isEmpty())
+    }
+
+    @Test
+    fun `a failed server save keeps the typed value in state`() = runTest {
+        authRepository.saveServerResult = Result.failure(testException)
+
+        sut.state.value.onServerValueChange(correctServer)
+        advanceUntilIdle()
+
+        assertEquals(listOf(correctServer), authRepository.saveServerCalls)
+        assertEquals(correctServer, sut.state.value.server)
     }
 }
